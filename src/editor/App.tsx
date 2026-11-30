@@ -22,12 +22,12 @@ export function App() {
     youtube.stop();
     twitch.connect();
   };
-  const count = twitch.count ?? youtube.count;
-  const { goal, setGoalCurrent } = studio;
+  const { goal, setGoalCount } = studio;
   // Also re-applies after a reset or import replaces the value.
   useEffect(() => {
-    if (count !== null) setGoalCurrent(count);
-  }, [count, goal.current, setGoalCurrent]);
+    if (twitch.count !== null) setGoalCount(twitch.count, 'followers');
+    else if (youtube.count !== null) setGoalCount(youtube.count, 'subscribers');
+  }, [twitch.count, youtube.count, goal.current, setGoalCount]);
   const [toast, setToast] = useState<{ message: string; id: number } | null>(null);
   const notify = useCallback((message: string) => setToast({ message, id: Date.now() }), []);
 

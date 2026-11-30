@@ -65,7 +65,7 @@ The relay is a Cloudflare Worker in `worker/` that holds one YouTube API key, so
 
 ## Show your Twitch followers
 
-In the **Goal** tab, click **Connect Twitch** and sign in. **Current** is filled in with your follower count every minute. Change the title and suffix if they still say subscribers. To see it in OBS, also [connect live updates](#update-a-goal-live), and keep both the Studio and OBS open.
+In the **Goal** tab, click **Connect Twitch** and sign in. **Current** is filled in with your follower count every minute. The standard title and suffix change to followers; your own text is kept. To see it in OBS, also [connect live updates](#update-a-goal-live), and keep both the Studio and OBS open.
 
 The sign-in asks for no extra permissions, and its token is saved only in your browser until it expires or you click **Disconnect Twitch**.
 

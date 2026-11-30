@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { defaultConfig, recommendedSize, type Size } from '../../config/defaults';
 import { WIDGET_TYPES, type ConfigOf, type WidgetConfig, type WidgetType } from '../../types/widget';
+import { withCount, type CountKind } from '../../utils/goalLabels';
 import { newLiveId } from '../../utils/liveGoal';
 import { sanitizeConfig } from '../../utils/sanitize';
 
@@ -84,14 +85,13 @@ export function useStudioState() {
     [],
   );
 
-  /** Updates the goal's value without switching to the goal tab. */
-  const setGoalCurrent = useCallback(
-    (current: number) =>
-      setState((s) =>
-        s.configs.goal.current === current
-          ? s
-          : { ...s, configs: { ...s.configs, goal: { ...s.configs.goal, current } } },
-      ),
+  /** Applies an automatic count without switching to the goal tab. */
+  const setGoalCount = useCallback(
+    (current: number, kind: CountKind) =>
+      setState((s) => {
+        const goal = withCount(s.configs.goal, current, kind);
+        return goal === s.configs.goal ? s : { ...s, configs: { ...s.configs, goal } };
+      }),
     [],
   );
 
@@ -103,7 +103,7 @@ export function useStudioState() {
   return {
     config,
     goal: state.configs.goal,
-    setGoalCurrent,
+    setGoalCount,
     setConfig,
     setActiveType,
     viewport: customSize ?? recommendedSize(config),
