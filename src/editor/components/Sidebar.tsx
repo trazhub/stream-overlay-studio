@@ -1,0 +1,54 @@
+import type { WidgetConfig, WidgetType } from '../../types/widget';
+import { AnimationPanel } from '../panels/Animation';
+import { CountdownContent } from '../panels/CountdownContent';
+import { GoalContent } from '../panels/GoalContent';
+import { SocialContent } from '../panels/SocialContent';
+import { ThemePanel } from '../panels/Theme';
+import { TickerContent } from '../panels/TickerContent';
+import { TypographyPanel } from '../panels/Typography';
+import { CollapsibleSection } from './CollapsibleSection';
+import { PresetPicker } from './PresetPicker';
+import { WidgetTabs } from './WidgetTabs';
+
+interface Props {
+  config: WidgetConfig;
+  onChange: (config: WidgetConfig) => void;
+  onSelectType: (type: WidgetType) => void;
+}
+
+function ContentPanel({ config, onChange }: Pick<Props, 'config' | 'onChange'>) {
+  switch (config.type) {
+    case 'countdown':
+      return <CountdownContent config={config} onChange={onChange} />;
+    case 'social':
+      return <SocialContent config={config} onChange={onChange} />;
+    case 'goal':
+      return <GoalContent config={config} onChange={onChange} />;
+    case 'ticker':
+      return <TickerContent config={config} onChange={onChange} />;
+  }
+}
+
+export function Sidebar({ config, onChange, onSelectType }: Props) {
+  return (
+    <aside className="order-2 w-full shrink-0 border-zinc-800 md:order-1 md:w-80 md:overflow-y-auto md:border-r">
+      <WidgetTabs active={config.type} onSelect={onSelectType} />
+      <PresetPicker config={config} onChange={onChange} />
+      {/* Keyed so half-typed drafts never carry over between widgets. */}
+      <div key={config.type}>
+        <CollapsibleSection title="Content" defaultOpen>
+          <ContentPanel config={config} onChange={onChange} />
+        </CollapsibleSection>
+        <CollapsibleSection title="Typography">
+          <TypographyPanel config={config} onChange={onChange} />
+        </CollapsibleSection>
+        <CollapsibleSection title="Colors & Theme">
+          <ThemePanel config={config} onChange={onChange} />
+        </CollapsibleSection>
+        <CollapsibleSection title="Animation / Timing">
+          <AnimationPanel config={config} onChange={onChange} />
+        </CollapsibleSection>
+      </div>
+    </aside>
+  );
+}

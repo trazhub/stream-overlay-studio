@@ -1,0 +1,434 @@
+html,
+body {
+  background: transparent !important;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.fit {
+  position: absolute;
+  inset: 0;
+}
+
+.fit-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  /* Room for glows and offset shadows. */
+  padding: 1em;
+}
+
+.surface {
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: var(--blur);
+}
+
+.track {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: min(var(--radius), 999px);
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.fill.is-gradient {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+/* Countdown */
+.countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 16em;
+  padding: 0.9em 1.4em;
+  text-align: center;
+}
+
+.countdown-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.countdown-label {
+  max-width: 20em;
+}
+
+.countdown-time {
+  font-size: 3em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.countdown-time.is-long {
+  font-size: 2.2em;
+}
+
+.digits {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.digit {
+  display: inline-block;
+  width: 0.78em;
+  text-align: center;
+}
+
+.punct {
+  white-space: pre;
+}
+
+.countdown-end {
+  font-size: 1.7em;
+  max-width: 11em;
+  animation: pop-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.countdown-bar {
+  align-self: stretch;
+  height: 0.5em;
+}
+
+.countdown-fill {
+  transition-duration: 1s;
+  transition-timing-function: linear;
+}
+
+.countdown-ring {
+  position: relative;
+  justify-content: center;
+  width: 15em;
+  height: 15em;
+  min-width: 0;
+  padding: 1.5em;
+  border-radius: 50%;
+}
+
+.ring {
+  position: absolute;
+  inset: 0.45em;
+  width: calc(100% - 0.9em);
+  height: calc(100% - 0.9em);
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ring-track {
+  stroke: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.ring-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.countdown-ring .countdown-label {
+  max-width: 11em;
+  font-size: 0.85em;
+}
+
+.countdown-ring .countdown-time {
+  font-size: 2.7em;
+}
+
+.countdown-ring .countdown-time.is-long {
+  font-size: 1.8em;
+}
+
+.countdown-ring .countdown-time.has-days {
+  font-size: 1.4em;
+}
+
+.countdown-ring .countdown-end {
+  font-size: 1.4em;
+  max-width: 7.5em;
+}
+
+/* Social */
+.social-motion {
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.social {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  white-space: nowrap;
+}
+
+.social-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 1.5em;
+}
+
+.social-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.social-handle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 22em;
+}
+
+.social-pill {
+  padding: 0.45em 1.4em 0.45em 0.45em;
+  border-radius: 999px;
+}
+
+.social-pill .social-icon,
+.social-card .social-icon {
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg-solid);
+}
+
+.social-card {
+  flex-direction: column;
+  min-width: 13em;
+  padding: 1.1em 1.6em;
+  text-align: center;
+}
+
+.social-card .social-icon {
+  font-size: 2.2em;
+}
+
+.social-platform {
+  font-size: 0.7em;
+  opacity: 0.7;
+}
+
+.social-minimal {
+  text-shadow: 0 0.08em 0.3em rgba(0, 0, 0, 0.65);
+}
+
+.social-minimal .social-icon {
+  color: var(--accent);
+  filter: drop-shadow(0 0.08em 0.15em rgba(0, 0, 0, 0.55));
+}
+
+.enter-slide {
+  animation-name: slide-in;
+}
+.leave-slide {
+  animation-name: slide-out;
+}
+.enter-fade {
+  animation-name: fade-in;
+}
+.leave-fade {
+  animation-name: fade-out;
+}
+.enter-pop {
+  animation-name: pop-in;
+}
+.leave-pop {
+  animation-name: pop-out;
+}
+
+/* Goal */
+.goal {
+  width: 28em;
+  padding: 0.9em 1.2em;
+}
+
+.goal-header,
+.goal-values {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+
+.goal-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal-percent {
+  color: var(--text);
+}
+
+.goal-bar {
+  height: 1em;
+  margin: 0.55em 0;
+}
+
+.goal-values {
+  font-size: 0.85em;
+}
+
+.goal-target {
+  opacity: 0.7;
+}
+
+/* Ticker */
+.ticker-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+}
+
+.ticker {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 2.6em;
+  overflow: hidden;
+}
+
+.ticker-badge {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 0 1em;
+  background: var(--accent);
+  color: var(--bg-solid);
+  white-space: nowrap;
+}
+
+.ticker-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ticker-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  width: max-content;
+  animation: marquee linear infinite;
+  will-change: transform;
+}
+
+.ticker-half,
+.ticker-copy,
+.ticker-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  white-space: pre;
+}
+
+.ticker-measure {
+  position: absolute;
+  visibility: hidden;
+  width: max-content;
+}
+
+.ticker-separator {
+  display: inline-flex;
+  margin: 0 1.1em;
+  color: var(--accent);
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translate3d(0, 1.5em, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-out {
+  to {
+    transform: translate3d(0, -1.5em, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pop-out {
+  to {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}

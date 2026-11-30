@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-zinc-950);
+  color: var(--color-zinc-200);
+}
+
+@utility input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-zinc-700);
+  border-radius: var(--radius-md);
+  background: var(--color-zinc-900);
+  padding: 0.375rem 0.625rem;
+  font-size: var(--text-sm);
+  &:focus {
+    border-color: var(--color-indigo-400);
+    outline: 2px solid color-mix(in srgb, var(--color-indigo-400) 35%, transparent);
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 1px solid var(--color-zinc-700);
+  border-radius: var(--radius-md);
+  padding: 0.375rem 0.75rem;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  &:hover:not(:disabled) {
+    background: var(--color-zinc-800);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-indigo-400);
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.35;
+  }
+}
+
+.bg-checkerboard {
+  background: repeating-conic-gradient(#3f3f46 0 25%, #27272a 0 50%) 0 0 / 24px 24px;
+}
+
+.bg-gameplay {
+  background:
+    radial-gradient(circle at 20% 30%, #f59e0b99, transparent 40%),
+    radial-gradient(circle at 80% 20%, #38bdf8aa, transparent 45%),
+    radial-gradient(circle at 60% 85%, #22c55e88, transparent 45%),
+    linear-gradient(160deg, #1e1b4b, #7c2d12 55%, #052e16);
+}
