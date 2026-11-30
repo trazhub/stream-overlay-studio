@@ -63,6 +63,14 @@ The relay is a Cloudflare Worker in `worker/` that holds one YouTube API key, so
    npx wrangler@4 secret put YOUTUBE_API_KEY
    ```
 
+## Show your Twitch followers
+
+In the **Goal** tab, click **Connect Twitch** and sign in. **Current** is filled in with your follower count every minute. Change the title and suffix if they still say subscribers. To see it in OBS, also [connect live updates](#update-a-goal-live), and keep both the Studio and OBS open.
+
+The sign-in asks for no extra permissions, and its token is saved only in your browser until it expires or you click **Disconnect Twitch**.
+
+If you host your own copy, register a **Public** app in the [Twitch developer console](https://dev.twitch.tv/console) with your `studio.html` address as the redirect URL, and put its Client ID in `src/config/twitch.ts`.
+
 ## Saving your work
 
 The Studio keeps a draft of each widget in your browser's local storage. Use **Export** to save the current widget as a JSON file and **Import** to load it again.

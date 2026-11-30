@@ -1,5 +1,6 @@
 import type { WidgetConfig, WidgetType } from '../../types/widget';
 import { RELAY_URL } from '../../config/relay';
+import { TWITCH_CLIENT_ID } from '../../config/twitch';
 import { AnimationPanel } from '../panels/Animation';
 import { CountdownContent } from '../panels/CountdownContent';
 import { GoalContent } from '../panels/GoalContent';
@@ -8,10 +9,12 @@ import { ThemePanel } from '../panels/Theme';
 import { TickerContent } from '../panels/TickerContent';
 import { TypographyPanel } from '../panels/Typography';
 import type { ObsLive } from '../state/useObsLive';
+import type { TwitchCount } from '../state/useTwitchCount';
 import type { YouTubeCount } from '../state/useYouTubeCount';
 import { CollapsibleSection } from './CollapsibleSection';
 import { ObsLivePanel } from './ObsLivePanel';
 import { PresetPicker } from './PresetPicker';
+import { TwitchPanel } from './TwitchPanel';
 import { WidgetTabs } from './WidgetTabs';
 import { YouTubePanel } from './YouTubePanel';
 
@@ -21,6 +24,7 @@ interface Props {
   onSelectType: (type: WidgetType) => void;
   live: ObsLive;
   youtube: YouTubeCount;
+  twitch: TwitchCount;
 }
 
 function ContentPanel({ config, onChange }: Pick<Props, 'config' | 'onChange'>) {
@@ -36,13 +40,14 @@ function ContentPanel({ config, onChange }: Pick<Props, 'config' | 'onChange'>) 
   }
 }
 
-export function Sidebar({ config, onChange, onSelectType, live, youtube }: Props) {
+export function Sidebar({ config, onChange, onSelectType, live, youtube, twitch }: Props) {
   return (
     <aside className="order-2 w-full shrink-0 border-zinc-800 md:order-1 md:w-80 md:overflow-y-auto md:border-r">
       <WidgetTabs active={config.type} onSelect={onSelectType} />
       {config.type === 'goal' && (
         <>
           <ObsLivePanel live={live} />
+          {TWITCH_CLIENT_ID && <TwitchPanel twitch={twitch} />}
           {RELAY_URL && <YouTubePanel youtube={youtube} />}
         </>
       )}
