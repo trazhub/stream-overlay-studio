@@ -46,12 +46,38 @@ describe('YouTube relay', () => {
     expect((await ask('two words')).status).toBe(400);
   });
 
+  it('gets a Kick count, reusing the app token', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', async (input: string | URL) => {
+      const url = String(input);
+      calls.push(url);
+      return url.includes('oauth/token')
+        ? Response.json({ access_token: 'T', expires_in: 3600 })
+        : Response.json({ data: url.includes('nobody') ? [] : [{ active_subscribers_count: 433 }] });
+    });
+    const kick = (name: string) =>
+      relay.fetch(
+        new Request(`https://relay.example/?platform=kick&channel=${name}`, { headers: { Origin: env.ALLOWED_ORIGIN } }),
+        { ...env, KICK_CLIENT_ID: 'id', KICK_CLIENT_SECRET: 'KICKSECRET' },
+      );
+    expect(await (await kick('xQc')).json()).toEqual({ count: 433 });
+    expect(await (await kick('nobody')).json()).toEqual({ error: 'No Kick channel found with that name.' });
+    expect(calls.filter((url) => url.includes('oauth/token'))).toHaveLength(1);
+  });
+
+  it('says so while Kick has no credentials', async () => {
+    const request = new Request('https://relay.example/?platform=kick&channel=xqc', {
+      headers: { Origin: env.ALLOWED_ORIGIN },
+    });
+    expect((await relay.fetch(request, env)).status).toBe(503);
+  });
+
   it('never puts the key in an error', async () => {
     vi.stubGlobal('fetch', async () => {
       throw new Error('failed: https://googleapis.com/?key=SECRET');
     });
     const body = await (await ask('@broken')).text();
-    expect(body).toContain('Could not reach YouTube');
+    expect(body).toContain('Could not reach the platform');
     expect(body).not.toContain('SECRET');
   });
 });

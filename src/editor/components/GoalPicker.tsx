@@ -10,12 +10,12 @@ export interface GoalChoice {
   onSource: (source: GoalSource) => void;
 }
 
-const NAMES: Record<GoalSource, string> = { manual: 'Manual', twitch: 'Twitch followers', youtube: 'YouTube subscribers' };
+const NAMES: Record<GoalSource, string> = { manual: 'Manual', twitch: 'Twitch followers', youtube: 'YouTube subscribers', kick: 'Kick subscribers' };
 
 export function GoalPicker({ slot, source, onSlot, onSource }: GoalChoice) {
   const sources: GoalSource[] = ['manual'];
   if (TWITCH_CLIENT_ID) sources.push('twitch');
-  if (RELAY_URL) sources.push('youtube');
+  if (RELAY_URL) sources.push('youtube', 'kick');
 
   return (
     <div className="space-y-3 border-b border-zinc-800 p-4">

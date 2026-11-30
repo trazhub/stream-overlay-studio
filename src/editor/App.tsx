@@ -4,14 +4,15 @@ import { PreviewStage } from './components/PreviewStage';
 import { Sidebar } from './components/Sidebar';
 import { Toast } from './components/Toast';
 import { useObsLive } from './state/useObsLive';
+import { useRelayCount } from './state/useRelayCount';
 import { useStudioState } from './state/useStudioState';
 import { useTwitchCount } from './state/useTwitchCount';
-import { useYouTubeCount } from './state/useYouTubeCount';
 
 export function App() {
   const studio = useStudioState();
   const live = useObsLive(studio.goals);
-  const youtube = useYouTubeCount();
+  const youtube = useRelayCount('youtube');
+  const kick = useRelayCount('kick');
   const twitch = useTwitchCount();
   const { goals, goalSources, setGoalCount } = studio;
   // Also re-applies after a reset or import replaces a value.
@@ -20,8 +21,9 @@ export function App() {
       const slot = i as 0 | 1;
       if (source === 'twitch' && twitch.count !== null) setGoalCount(slot, twitch.count, 'followers');
       if (source === 'youtube' && youtube.count !== null) setGoalCount(slot, youtube.count, 'subscribers');
+      if (source === 'kick' && kick.count !== null) setGoalCount(slot, kick.count, 'subscribers');
     });
-  }, [twitch.count, youtube.count, goalSources, goals, setGoalCount]);
+  }, [twitch.count, youtube.count, kick.count, goalSources, goals, setGoalCount]);
   const [toast, setToast] = useState<{ message: string; id: number } | null>(null);
   const notify = useCallback((message: string) => setToast({ message, id: Date.now() }), []);
 
@@ -47,6 +49,7 @@ export function App() {
         <Sidebar
           live={live}
           youtube={youtube}
+          kick={kick}
           twitch={twitch}
           goal={{
             slot: studio.goalSlot,

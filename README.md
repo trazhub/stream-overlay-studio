@@ -38,6 +38,16 @@ Goal changes can appear in OBS as you make them. This is free and needs no accou
 
 If the connection fails, check that your browser lets the site reach apps on your computer. The Studio expects the default port, 4455. The password is saved in your browser until you click **Disconnect**.
 
+## Show your Kick subscribers
+
+Set **Count from** to **Kick** in the **Goal** tab, enter a channel name and click **Start**. **Current** is filled in with the channel's active subscribers every 5 minutes. Kick's public API has no follower count. The site owner needs the relay below, with two more secrets from an app made at [kick.com/settings/developer](https://kick.com/settings/developer):
+
+```sh
+cd worker
+npx wrangler@4 secret put KICK_CLIENT_ID
+npx wrangler@4 secret put KICK_CLIENT_SECRET
+```
+
 ## Show your YouTube subscribers
 
 When the site owner has set up the relay below, set **Count from** to **YouTube** in the **Goal** tab, enter your channel handle and click **Start**. **Current** is filled in every 5 minutes. To see it in OBS, also [connect live updates](#update-a-goal-live), and keep both the Studio and OBS open.
@@ -65,7 +75,7 @@ The relay is a Cloudflare Worker in `worker/` that holds one YouTube API key, so
 
 ## Two goals at once
 
-The **Goal** tab holds **Goal 1** and **Goal 2**. Each has its own settings, its own **Count from** choice (manual, Twitch or YouTube) and its own OBS URL. Add one Browser source for each. One OBS connection updates both.
+The **Goal** tab holds **Goal 1** and **Goal 2**. Each has its own settings, its own **Count from** choice (manual, Twitch, YouTube or Kick) and its own OBS URL. Add one Browser source for each. One OBS connection updates both.
 
 ## Show your Twitch followers
 

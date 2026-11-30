@@ -12,7 +12,7 @@ type GoalConfig = ConfigOf<'goal'>;
 
 /** There are two goals, so two platforms can be on screen together. */
 export type GoalSlot = 0 | 1;
-export const GOAL_SOURCES = ['manual', 'twitch', 'youtube'] as const;
+export const GOAL_SOURCES = ['manual', 'twitch', 'youtube', 'kick'] as const;
 export type GoalSource = (typeof GOAL_SOURCES)[number];
 
 interface StudioState {

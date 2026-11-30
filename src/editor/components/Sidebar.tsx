@@ -10,21 +10,22 @@ import { TickerContent } from '../panels/TickerContent';
 import { TypographyPanel } from '../panels/Typography';
 import type { ObsLive } from '../state/useObsLive';
 import type { TwitchCount } from '../state/useTwitchCount';
-import type { YouTubeCount } from '../state/useYouTubeCount';
+import type { RelayCount } from '../state/useRelayCount';
 import { CollapsibleSection } from './CollapsibleSection';
 import { GoalPicker, type GoalChoice } from './GoalPicker';
 import { ObsLivePanel } from './ObsLivePanel';
 import { PresetPicker } from './PresetPicker';
+import { RelayPanel } from './RelayPanel';
 import { TwitchPanel } from './TwitchPanel';
 import { WidgetTabs } from './WidgetTabs';
-import { YouTubePanel } from './YouTubePanel';
 
 interface Props {
   config: WidgetConfig;
   onChange: (config: WidgetConfig) => void;
   onSelectType: (type: WidgetType) => void;
   live: ObsLive;
-  youtube: YouTubeCount;
+  youtube: RelayCount;
+  kick: RelayCount;
   twitch: TwitchCount;
   goal: GoalChoice;
 }
@@ -42,7 +43,7 @@ function ContentPanel({ config, onChange }: Pick<Props, 'config' | 'onChange'>) 
   }
 }
 
-export function Sidebar({ config, onChange, onSelectType, live, youtube, twitch, goal }: Props) {
+export function Sidebar({ config, onChange, onSelectType, live, youtube, kick, twitch, goal }: Props) {
   return (
     <aside className="order-2 w-full shrink-0 border-zinc-800 md:order-1 md:w-80 md:overflow-y-auto md:border-r">
       <WidgetTabs active={config.type} onSelect={onSelectType} />
@@ -50,7 +51,8 @@ export function Sidebar({ config, onChange, onSelectType, live, youtube, twitch,
         <>
           <GoalPicker {...goal} />
           {goal.source === 'twitch' && TWITCH_CLIENT_ID && <TwitchPanel twitch={twitch} />}
-          {goal.source === 'youtube' && RELAY_URL && <YouTubePanel youtube={youtube} />}
+          {goal.source === 'youtube' && RELAY_URL && <RelayPanel key="youtube" platform="youtube" relay={youtube} />}
+          {goal.source === 'kick' && RELAY_URL && <RelayPanel key="kick" platform="kick" relay={kick} />}
           <ObsLivePanel live={live} />
         </>
       )}
