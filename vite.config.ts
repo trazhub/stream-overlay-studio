@@ -10,7 +10,8 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: {
-        studio: resolve(import.meta.dirname, 'index.html'),
+        home: resolve(import.meta.dirname, 'index.html'),
+        studio: resolve(import.meta.dirname, 'studio.html'),
         widget: resolve(import.meta.dirname, 'widget.html'),
       },
     },

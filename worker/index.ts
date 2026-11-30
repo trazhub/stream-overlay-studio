@@ -2,6 +2,7 @@ import { fetchSubscriberCount, parseChannel, YouTubeError } from '../src/utils/y
 
 export interface Env {
   YOUTUBE_API_KEY?: string;
+  /** One origin, or several separated by commas. */
   ALLOWED_ORIGIN: string;
 }
 
@@ -16,7 +17,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get('Origin') ?? '';
     // Stops other websites using the quota. It cannot stop scripts that fake the header.
-    if (origin !== env.ALLOWED_ORIGIN && !isLocal(origin)) return new Response('Forbidden', { status: 403 });
+    const allowed = env.ALLOWED_ORIGIN.split(',').map((o) => o.trim());
+    if (!allowed.includes(origin) && !isLocal(origin)) return new Response('Forbidden', { status: 403 });
 
     const reply = (body: object, status = 200) =>
       Response.json(body, { status, headers: { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } });

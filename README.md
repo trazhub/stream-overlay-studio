@@ -49,7 +49,7 @@ YouTube rounds public counts above 1,000 down to three digits, so 12,345 shows a
 The relay is a Cloudflare Worker in `worker/` that holds one YouTube API key, so visitors don't need their own. It fits Cloudflare's free plan. All visitors share the key's daily YouTube quota.
 
 1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up).
-2. In `worker/wrangler.toml`, set `ALLOWED_ORIGIN` to your site's origin.
+2. In `worker/wrangler.toml`, set `ALLOWED_ORIGIN` to your site's origin. Separate several with commas.
 3. Deploy it:
    ```sh
    cd worker
@@ -83,7 +83,8 @@ npm run preview    # serve the build
 
 | Path | Contents |
 |---|---|
-| `index.html`, `src/editor/` | The Studio |
+| `index.html`, `src/home/` | The home page |
+| `studio.html`, `src/editor/` | The Studio |
 | `widget.html`, `src/widget/` | The overlay page that OBS loads |
 | `src/config/` | Defaults, presets and fonts |
 | `src/utils/` | URL encoding, input sanitizing and helpers |

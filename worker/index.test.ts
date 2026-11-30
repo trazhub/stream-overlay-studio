@@ -31,6 +31,12 @@ describe('YouTube relay', () => {
     expect(mock).not.toHaveBeenCalled();
   });
 
+  it('accepts each origin in a list', async () => {
+    const list = { ALLOWED_ORIGIN: 'https://a.example, https://b.example' };
+    expect((await ask('@someone', 'https://b.example', list)).status).toBe(503);
+    expect((await ask('@someone', 'https://c.example', list)).status).toBe(403);
+  });
+
   it('says so while no key is set', async () => {
     const response = await ask('@someone', env.ALLOWED_ORIGIN, { ALLOWED_ORIGIN: env.ALLOWED_ORIGIN });
     expect(response.status).toBe(503);

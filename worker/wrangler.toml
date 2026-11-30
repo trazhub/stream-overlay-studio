@@ -5,5 +5,5 @@ main = "index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
-# The website allowed to call the relay from a browser.
-ALLOWED_ORIGIN = "https://trazhub.github.io"
+# The websites allowed to call the relay from a browser, separated by commas.
+ALLOWED_ORIGIN = "https://studio.voxelport.in,https://trazhub.github.io"

@@ -3,11 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Free animated stream overlays for OBS: countdown, social, goal and ticker widgets. No account needed." />
     <link rel="icon" href="data:," />
-    <title>Stream Overlay Studio</title>
+    <title>Stream Overlay Studio: free overlays for OBS</title>
+    <link rel="stylesheet" href="/src/home/home.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/editor/main.tsx"></script>
+    <header class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
+      <span class="text-sm font-bold">Stream Overlay Studio</span>
+      <nav class="flex items-center gap-4 text-sm">
+        <a class="link" href="https://github.com/trazhub/stream-overlay-studio">GitHub</a>
+        <a class="button" href="./studio.html">Open Studio</a>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-5">
+      <section class="py-16 text-center sm:py-24">
+        <h1 class="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
+          Animated overlays for your stream, in minutes
+        </h1>
+        <p class="mx-auto mt-5 max-w-xl text-lg text-pretty text-zinc-400">
+          Design a widget in your browser, copy its link and paste it into OBS. Free, with no account.
+        </p>
+        <a class="button mt-8 px-6! py-3! text-base!" href="./studio.html">Create an overlay</a>
+      </section>
+
+      <section aria-labelledby="widgets">
+        <h2 id="widgets" class="heading">Four widgets</h2>
+        <div class="grid gap-4 md:grid-cols-2">
+          <article class="card">
+            <div class="demo"><iframe data-widget="countdown" title="Countdown example" tabindex="-1"></iframe></div>
+            <h3>Countdown</h3>
+            <p>Count down for a set time or to a date, with a bar or ring.</p>
+          </article>
+          <article class="card">
+            <div class="demo"><iframe data-widget="social" title="Social example" tabindex="-1"></iframe></div>
+            <h3>Social</h3>
+            <p>Rotate through your accounts, one at a time.</p>
+          </article>
+          <article class="card">
+            <div class="demo"><iframe data-widget="goal" title="Goal example" tabindex="-1"></iframe></div>
+            <h3>Goal</h3>
+            <p>Show progress towards a target, and update it live in OBS.</p>
+          </article>
+          <article class="card">
+            <div class="demo"><iframe data-widget="ticker" title="Ticker example" tabindex="-1"></iframe></div>
+            <h3>Ticker</h3>
+            <p>Scroll announcements along the bottom of your stream.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="mt-20" aria-labelledby="steps">
+        <h2 id="steps" class="heading">How it works</h2>
+        <ol class="grid gap-4 md:grid-cols-3">
+          <li class="card">
+            <h3>1. Design</h3>
+            <p>Pick a widget, then choose a preset or set your own text, fonts and colors.</p>
+          </li>
+          <li class="card">
+            <h3>2. Copy</h3>
+            <p>Click <strong>Copy OBS URL</strong>. Your settings are stored in the link itself.</p>
+          </li>
+          <li class="card">
+            <h3>3. Add to OBS</h3>
+            <p>Add a <strong>Browser</strong> source, paste the link and set the size shown in the Studio.</p>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="mx-auto mt-20 max-w-5xl border-t border-zinc-800 px-5 py-6 text-sm text-zinc-500">
+      Open source on <a class="link" href="https://github.com/trazhub/stream-overlay-studio">GitHub</a>.
+    </footer>
+    <script type="module" src="/src/home/main.ts"></script>
   </body>
 </html>

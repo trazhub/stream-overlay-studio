@@ -58,7 +58,11 @@ export function ActionBar({ config, viewport, onImport, onReset, notify }: Props
 
   return (
     <header className="flex flex-wrap items-center gap-2 border-b border-zinc-800 px-4 py-2.5">
-      <h1 className="mr-auto text-sm font-bold">Stream Overlay Studio</h1>
+      <h1 className="mr-auto text-sm font-bold">
+        <a href="./" className="hover:underline">
+          Stream Overlay Studio
+        </a>
+      </h1>
       {isLocal && <span className="text-xs text-amber-400">Local URL: works only while this server runs.</span>}
       <span className="text-xs text-zinc-500">
         OBS size {viewport.width} × {viewport.height}
