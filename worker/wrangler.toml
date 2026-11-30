@@ -1,0 +1,9 @@
+# Cloudflare Worker that adds the YouTube API key, so visitors only type a channel handle.
+# The key is a secret, set with: npx wrangler@4 secret put YOUTUBE_API_KEY
+name = "overlay-youtube-relay"
+main = "index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# The website allowed to call the relay from a browser.
+ALLOWED_ORIGIN = "https://trazhub.github.io"

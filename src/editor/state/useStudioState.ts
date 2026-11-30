@@ -84,6 +84,17 @@ export function useStudioState() {
     [],
   );
 
+  /** Updates the goal's value without switching to the goal tab. */
+  const setGoalCurrent = useCallback(
+    (current: number) =>
+      setState((s) =>
+        s.configs.goal.current === current
+          ? s
+          : { ...s, configs: { ...s.configs, goal: { ...s.configs.goal, current } } },
+      ),
+    [],
+  );
+
   const reset = () => {
     setConfig(defaultConfig(state.activeType));
     setViewport(null);
@@ -92,6 +103,7 @@ export function useStudioState() {
   return {
     config,
     goal: state.configs.goal,
+    setGoalCurrent,
     setConfig,
     setActiveType,
     viewport: customSize ?? recommendedSize(config),

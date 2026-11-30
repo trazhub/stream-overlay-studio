@@ -38,6 +38,31 @@ Goal changes can appear in OBS as you make them. This is free and needs no accou
 
 If the connection fails, check that your browser lets the site reach apps on your computer. The Studio expects the default port, 4455. The password is saved in your browser until you click **Disconnect**.
 
+## Show your YouTube subscribers
+
+When the site owner has set up the relay below, enter your channel handle in the **Goal** tab and click **Start**. **Current** is filled in every 5 minutes. To see it in OBS, also [connect live updates](#update-a-goal-live), and keep both the Studio and OBS open.
+
+YouTube rounds public counts above 1,000 down to three digits, so 12,345 shows as 12,300.
+
+### Set up the relay (site owner)
+
+The relay is a Cloudflare Worker in `worker/` that holds one YouTube API key, so visitors don't need their own. It fits Cloudflare's free plan. All visitors share the key's daily YouTube quota.
+
+1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up).
+2. In `worker/wrangler.toml`, set `ALLOWED_ORIGIN` to your site's origin.
+3. Deploy it:
+   ```sh
+   cd worker
+   npx wrangler@4 login
+   npx wrangler@4 deploy
+   ```
+4. Put the address it prints in `src/config/relay.ts`, then deploy the site.
+5. In the [Google Cloud console](https://console.cloud.google.com/), enable **YouTube Data API v3** and create an API key restricted to that API, without a website restriction.
+6. Store the key as a secret. The command asks for it, so it stays out of your files:
+   ```sh
+   npx wrangler@4 secret put YOUTUBE_API_KEY
+   ```
+
 ## Saving your work
 
 The Studio keeps a draft of each widget in your browser's local storage. Use **Export** to save the current widget as a JSON file and **Import** to load it again.
