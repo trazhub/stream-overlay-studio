@@ -3,10 +3,12 @@ import { ActionBar } from './components/ActionBar';
 import { PreviewStage } from './components/PreviewStage';
 import { Sidebar } from './components/Sidebar';
 import { Toast } from './components/Toast';
+import { useObsLive } from './state/useObsLive';
 import { useStudioState } from './state/useStudioState';
 
 export function App() {
   const studio = useStudioState();
+  const live = useObsLive(studio.goal);
   const [toast, setToast] = useState<{ message: string; id: number } | null>(null);
   const notify = useCallback((message: string) => setToast({ message, id: Date.now() }), []);
 
@@ -29,7 +31,7 @@ export function App() {
         notify={notify}
       />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <Sidebar config={studio.config} onChange={studio.setConfig} onSelectType={studio.setActiveType} />
+        <Sidebar live={live} config={studio.config} onChange={studio.setConfig} onSelectType={studio.setActiveType} />
         <PreviewStage
           config={studio.config}
           viewport={studio.viewport}

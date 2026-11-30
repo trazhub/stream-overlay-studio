@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Theme, WidgetConfig } from '../types/widget';
+import { LIVE_EVENT, loadLive, readLiveEvent, saveLive } from '../utils/liveGoal';
 import { fontStack, loadFont } from '../utils/loadFont';
 import { isPreviewMessage, PREVIEW_CHANNEL } from '../utils/previewProtocol';
 import { sanitizeConfig } from '../utils/sanitize';
@@ -60,8 +61,29 @@ function Widget({ config }: { config: WidgetConfig }) {
   }
 }
 
+function initialConfig(): WidgetConfig {
+  const config = decodeConfig(window.location.search);
+  // Not in the Studio preview, which must show exactly what is being edited.
+  if (window.parent !== window || config.type !== 'goal' || !config.liveId) return config;
+  return loadLive(config.liveId, window.location.search) ?? config;
+}
+
 export function WidgetApp() {
-  const [config, setConfig] = useState(() => decodeConfig(window.location.search));
+  const [config, setConfig] = useState(initialConfig);
+  const liveId = config.type === 'goal' ? config.liveId : undefined;
+
+  // Live updates sent through OBS to this Browser Source.
+  useEffect(() => {
+    if (window.parent !== window || !liveId) return;
+    const onLive = (event: Event) => {
+      const next = readLiveEvent((event as CustomEvent).detail, liveId);
+      if (!next) return;
+      saveLive(next, window.location.search);
+      setConfig(next);
+    };
+    window.addEventListener(LIVE_EVENT, onLive);
+    return () => window.removeEventListener(LIVE_EVENT, onLive);
+  }, [liveId]);
 
   // Live editing: only the same-origin parent frame (the Studio) may push a config.
   useEffect(() => {

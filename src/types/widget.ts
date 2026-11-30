@@ -102,6 +102,8 @@ export const BAR_STYLES = ['solid', 'gradient'] as const;
 export type BarStyle = (typeof BAR_STYLES)[number];
 
 export interface GoalConfig extends BaseConfig<'goal'> {
+  /** Identifies which OBS source receives live updates. */
+  liveId?: string;
   title: string;
   current: number;
   target: number;

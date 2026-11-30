@@ -6,7 +6,9 @@ import { SocialContent } from '../panels/SocialContent';
 import { ThemePanel } from '../panels/Theme';
 import { TickerContent } from '../panels/TickerContent';
 import { TypographyPanel } from '../panels/Typography';
+import type { ObsLive } from '../state/useObsLive';
 import { CollapsibleSection } from './CollapsibleSection';
+import { ObsLivePanel } from './ObsLivePanel';
 import { PresetPicker } from './PresetPicker';
 import { WidgetTabs } from './WidgetTabs';
 
@@ -14,6 +16,7 @@ interface Props {
   config: WidgetConfig;
   onChange: (config: WidgetConfig) => void;
   onSelectType: (type: WidgetType) => void;
+  live: ObsLive;
 }
 
 function ContentPanel({ config, onChange }: Pick<Props, 'config' | 'onChange'>) {
@@ -29,10 +32,11 @@ function ContentPanel({ config, onChange }: Pick<Props, 'config' | 'onChange'>) 
   }
 }
 
-export function Sidebar({ config, onChange, onSelectType }: Props) {
+export function Sidebar({ config, onChange, onSelectType, live }: Props) {
   return (
     <aside className="order-2 w-full shrink-0 border-zinc-800 md:order-1 md:w-80 md:overflow-y-auto md:border-r">
       <WidgetTabs active={config.type} onSelect={onSelectType} />
+      {config.type === 'goal' && <ObsLivePanel live={live} />}
       <PresetPicker config={config} onChange={onChange} />
       {/* Keyed so half-typed drafts never carry over between widgets. */}
       <div key={config.type}>

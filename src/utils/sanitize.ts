@@ -140,10 +140,12 @@ export function sanitizeConfig(input: unknown): WidgetConfig {
     }
     case 'goal': {
       const d = defaultConfig(type);
+      const liveId = typeof o.liveId === 'string' && /^[a-z0-9-]{1,40}$/i.test(o.liveId) ? o.liveId : null;
       return {
         v: 1,
         type,
         ...style(d),
+        ...(liveId ? { liveId } : {}),
         title: str(o.title, d.title),
         current: num(o.current, d.current, 0, 1e12),
         target: num(o.target, d.target, 1, 1e12),

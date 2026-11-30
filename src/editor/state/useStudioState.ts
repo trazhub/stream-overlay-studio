@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { defaultConfig, recommendedSize, type Size } from '../../config/defaults';
 import { WIDGET_TYPES, type ConfigOf, type WidgetConfig, type WidgetType } from '../../types/widget';
+import { newLiveId } from '../../utils/liveGoal';
 import { sanitizeConfig } from '../../utils/sanitize';
 
 const STORAGE_KEY = 'overlay-studio:v1';
@@ -14,7 +15,7 @@ interface StudioState {
   viewports: Partial<Record<WidgetType, Size>>;
 }
 
-function initialState(): StudioState {
+function savedState(): StudioState {
   const state: StudioState = {
     activeType: 'countdown',
     configs: Object.fromEntries(WIDGET_TYPES.map((t) => [t, defaultConfig(t)])) as Configs,
@@ -33,6 +34,12 @@ function initialState(): StudioState {
   } catch {
     // Corrupt or blocked storage: start from defaults.
   }
+  return state;
+}
+
+function initialState(): StudioState {
+  const state = savedState();
+  state.configs.goal.liveId ??= newLiveId();
   return state;
 }
 
@@ -58,7 +65,11 @@ export function useStudioState() {
   /** Replaces the config for its own widget type and makes that widget active. */
   const setConfig = useCallback(
     (next: WidgetConfig) =>
-      setState((s) => ({ ...s, activeType: next.type, configs: { ...s.configs, [next.type]: next } })),
+      setState((s) => {
+        // A reset or an import without an ID keeps the one already used by the OBS source.
+        const config = next.type === 'goal' ? { ...next, liveId: next.liveId ?? s.configs.goal.liveId } : next;
+        return { ...s, activeType: next.type, configs: { ...s.configs, [next.type]: config } };
+      }),
     [],
   );
 
@@ -80,6 +91,7 @@ export function useStudioState() {
 
   return {
     config,
+    goal: state.configs.goal,
     setConfig,
     setActiveType,
     viewport: customSize ?? recommendedSize(config),

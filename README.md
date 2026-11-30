@@ -21,11 +21,22 @@ Design animated stream overlays in the browser and add them to OBS as a Browser 
 
 Things to know:
 
-- **Changes need a new URL.** After editing an overlay, including a goal's current value, copy the URL again and replace the one in OBS.
+- **Changes need a new URL.** After editing an overlay, copy the URL again and replace the one in OBS. The goal widget can instead [update live](#update-a-goal-live).
 - **Duration countdowns restart** each time OBS reloads the source. Use a target date and time to avoid that.
 - **Local URLs only work while the local server runs.** For overlays you rely on, use a deployed copy of the Studio.
 - **Anyone with the URL can read its contents,** so don't put private information in an overlay.
 - **Fonts load from Google Fonts.** Without a connection, a system font is used.
+
+## Update a goal live
+
+Goal changes can appear in OBS as you make them. This is free and needs no account: the Studio talks to the WebSocket server built into recent versions of OBS, on the same computer.
+
+1. In OBS, open **Tools → WebSocket Server Settings**, enable the server and note the password.
+2. In the Studio's **Goal** tab, enter the password and click **Connect**.
+3. Click **Copy OBS URL** and paste it into your goal's Browser Source. You only need to do this once.
+4. Edit the goal. OBS follows without reloading the source.
+
+If the connection fails, check that your browser lets the site reach apps on your computer. The Studio expects the default port, 4455. The password is saved in your browser until you click **Disconnect**.
 
 ## Saving your work
 
