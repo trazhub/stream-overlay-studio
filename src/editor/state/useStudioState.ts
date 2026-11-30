@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { defaultConfig, recommendedSize, type Size } from '../../config/defaults';
 import { WIDGET_TYPES, type ConfigOf, type WidgetConfig, type WidgetType } from '../../types/widget';
 import { withCount, type CountKind } from '../../utils/goalLabels';
@@ -8,12 +8,39 @@ import { sanitizeConfig } from '../../utils/sanitize';
 const STORAGE_KEY = 'overlay-studio:v1';
 
 type Configs = { [T in WidgetType]: ConfigOf<T> };
+type GoalConfig = ConfigOf<'goal'>;
+
+/** There are two goals, so two platforms can be on screen together. */
+export type GoalSlot = 0 | 1;
+export const GOAL_SOURCES = ['manual', 'twitch', 'youtube'] as const;
+export type GoalSource = (typeof GOAL_SOURCES)[number];
 
 interface StudioState {
   activeType: WidgetType;
   configs: Configs;
   /** Custom preview/OBS size per widget; absent means "use the recommended size". */
   viewports: Partial<Record<WidgetType, Size>>;
+  /** Goal 1 is configs.goal. */
+  goal2: GoalConfig;
+  goalSlot: GoalSlot;
+  /** Where each goal's Current comes from. */
+  goalSources: [GoalSource, GoalSource];
+}
+
+const goalIn = (s: StudioState, slot: GoalSlot): GoalConfig => (slot === 0 ? s.configs.goal : s.goal2);
+
+const withGoal = (s: StudioState, slot: GoalSlot, goal: GoalConfig): StudioState =>
+  slot === 0 ? { ...s, configs: { ...s.configs, goal } } : { ...s, goal2: goal };
+
+/** Drafts from before goals had a source keep whichever automatic count was switched on. */
+function earlierSource(): GoalSource {
+  try {
+    if (localStorage.getItem('overlay-studio:twitch-token')) return 'twitch';
+    if (localStorage.getItem('overlay-studio:youtube')) return 'youtube';
+  } catch {
+    // Blocked storage: nothing was switched on.
+  }
+  return 'manual';
 }
 
 function savedState(): StudioState {
@@ -21,6 +48,9 @@ function savedState(): StudioState {
     activeType: 'countdown',
     configs: Object.fromEntries(WIDGET_TYPES.map((t) => [t, defaultConfig(t)])) as Configs,
     viewports: {},
+    goal2: defaultConfig('goal'),
+    goalSlot: 0,
+    goalSources: [earlierSource(), 'manual'],
   };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<StudioState> | null;
@@ -32,6 +62,12 @@ function savedState(): StudioState {
       const size = saved.viewports?.[type];
       if (size && Number.isFinite(size.width) && Number.isFinite(size.height)) state.viewports[type] = size;
     }
+    if (saved.goal2) state.goal2 = sanitizeConfig({ ...saved.goal2, type: 'goal' }) as GoalConfig;
+    if (saved.goalSlot === 1) state.goalSlot = 1;
+    if (Array.isArray(saved.goalSources)) {
+      const valid = (v: unknown): GoalSource => GOAL_SOURCES.find((source) => source === v) ?? 'manual';
+      state.goalSources = [valid(saved.goalSources[0]), valid(saved.goalSources[1])];
+    }
   } catch {
     // Corrupt or blocked storage: start from defaults.
   }
@@ -41,6 +77,8 @@ function savedState(): StudioState {
 function initialState(): StudioState {
   const state = savedState();
   state.configs.goal.liveId ??= newLiveId();
+  // Each goal needs its own ID, or both OBS sources would show the same one.
+  if (!state.goal2.liveId || state.goal2.liveId === state.configs.goal.liveId) state.goal2.liveId = newLiveId();
   return state;
 }
 
@@ -55,7 +93,12 @@ export function useStudioState() {
     }
   }, [state]);
 
-  const config: WidgetConfig = state.configs[state.activeType];
+  const config: WidgetConfig =
+    state.activeType === 'goal' ? goalIn(state, state.goalSlot) : state.configs[state.activeType];
+  const goals = useMemo<[GoalConfig, GoalConfig]>(
+    () => [state.configs.goal, state.goal2],
+    [state.configs.goal, state.goal2],
+  );
   const customSize = state.viewports[state.activeType];
 
   const setActiveType = useCallback(
@@ -63,13 +106,30 @@ export function useStudioState() {
     [],
   );
 
-  /** Replaces the config for its own widget type and makes that widget active. */
+  /** Replaces the config for its own widget type (for goals, the selected one) and makes it active. */
   const setConfig = useCallback(
     (next: WidgetConfig) =>
       setState((s) => {
-        // A reset or an import without an ID keeps the one already used by the OBS source.
-        const config = next.type === 'goal' ? { ...next, liveId: next.liveId ?? s.configs.goal.liveId } : next;
-        return { ...s, activeType: next.type, configs: { ...s.configs, [next.type]: config } };
+        if (next.type !== 'goal') {
+          return { ...s, activeType: next.type, configs: { ...s.configs, [next.type]: next } };
+        }
+        // A reset or an import keeps the ID this goal's OBS source uses, unless it brings its own.
+        const own = goalIn(s, s.goalSlot).liveId;
+        const taken = goalIn(s, s.goalSlot === 0 ? 1 : 0).liveId;
+        const liveId = next.liveId && next.liveId !== taken ? next.liveId : own;
+        return { ...withGoal(s, s.goalSlot, { ...next, liveId }), activeType: 'goal' };
+      }),
+    [],
+  );
+
+  const setGoalSlot = useCallback((goalSlot: GoalSlot) => setState((s) => ({ ...s, goalSlot })), []);
+
+  const setGoalSource = useCallback(
+    (source: GoalSource) =>
+      setState((s) => {
+        const goalSources: [GoalSource, GoalSource] = [...s.goalSources];
+        goalSources[s.goalSlot] = source;
+        return { ...s, goalSources };
       }),
     [],
   );
@@ -87,10 +147,11 @@ export function useStudioState() {
 
   /** Applies an automatic count without switching to the goal tab. */
   const setGoalCount = useCallback(
-    (current: number, kind: CountKind) =>
+    (slot: GoalSlot, current: number, kind: CountKind) =>
       setState((s) => {
-        const goal = withCount(s.configs.goal, current, kind);
-        return goal === s.configs.goal ? s : { ...s, configs: { ...s.configs, goal } };
+        const before = goalIn(s, slot);
+        const goal = withCount(before, current, kind);
+        return goal === before ? s : withGoal(s, slot, goal);
       }),
     [],
   );
@@ -102,7 +163,11 @@ export function useStudioState() {
 
   return {
     config,
-    goal: state.configs.goal,
+    goals,
+    goalSlot: state.goalSlot,
+    setGoalSlot,
+    goalSources: state.goalSources,
+    setGoalSource,
     setGoalCount,
     setConfig,
     setActiveType,

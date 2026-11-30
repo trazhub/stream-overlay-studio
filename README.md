@@ -40,7 +40,7 @@ If the connection fails, check that your browser lets the site reach apps on you
 
 ## Show your YouTube subscribers
 
-When the site owner has set up the relay below, enter your channel handle in the **Goal** tab and click **Start**. **Current** is filled in every 5 minutes. To see it in OBS, also [connect live updates](#update-a-goal-live), and keep both the Studio and OBS open.
+When the site owner has set up the relay below, set **Count from** to **YouTube** in the **Goal** tab, enter your channel handle and click **Start**. **Current** is filled in every 5 minutes. To see it in OBS, also [connect live updates](#update-a-goal-live), and keep both the Studio and OBS open.
 
 YouTube rounds public counts above 1,000 down to three digits, so 12,345 shows as 12,300.
 
@@ -63,9 +63,13 @@ The relay is a Cloudflare Worker in `worker/` that holds one YouTube API key, so
    npx wrangler@4 secret put YOUTUBE_API_KEY
    ```
 
+## Two goals at once
+
+The **Goal** tab holds **Goal 1** and **Goal 2**. Each has its own settings, its own **Count from** choice (manual, Twitch or YouTube) and its own OBS URL. Add one Browser source for each. One OBS connection updates both.
+
 ## Show your Twitch followers
 
-In the **Goal** tab, click **Connect Twitch** and sign in. **Current** is filled in with your follower count every minute. The standard title and suffix change to followers; your own text is kept. To see it in OBS, also [connect live updates](#update-a-goal-live), and keep both the Studio and OBS open.
+In the **Goal** tab, set **Count from** to **Twitch**, then click **Connect Twitch** and sign in. **Current** is filled in with your follower count every minute. The standard title and suffix change to followers; your own text is kept. To see it in OBS, also [connect live updates](#update-a-goal-live), and keep both the Studio and OBS open.
 
 The sign-in asks for no extra permissions, and its token is saved only in your browser until it expires or you click **Disconnect Twitch**.
 

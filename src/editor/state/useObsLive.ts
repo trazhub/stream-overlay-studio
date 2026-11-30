@@ -24,7 +24,7 @@ function savedPassword(): string | null {
   }
 }
 
-export function useObsLive(goal: GoalConfig): ObsLive {
+export function useObsLive(goals: readonly GoalConfig[]): ObsLive {
   // A saved password means the user connected before and has not disconnected.
   const [password, setPassword] = useState(savedPassword);
   const [attempt, setAttempt] = useState(0);
@@ -62,7 +62,10 @@ export function useObsLive(goal: GoalConfig): ObsLive {
 
   useEffect(() => {
     if (status !== 'connected') return;
-    const push = () => connection.current?.emit(LIVE_EVENT, { config: JSON.stringify(goal) });
+    // Each overlay picks out its own goal by ID.
+    const push = () => {
+      for (const goal of goals) connection.current?.emit(LIVE_EVENT, { config: JSON.stringify(goal) });
+    };
     // The short delay avoids sending half-typed numbers such as the "7" of "700".
     const first = window.setTimeout(push, 600);
     const repeat = window.setInterval(push, RESEND_MS);
@@ -70,7 +73,7 @@ export function useObsLive(goal: GoalConfig): ObsLive {
       window.clearTimeout(first);
       window.clearInterval(repeat);
     };
-  }, [goal, status]);
+  }, [goals, status]);
 
   const connect = useCallback((next: string) => {
     setStatus('connecting');

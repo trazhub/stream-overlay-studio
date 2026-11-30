@@ -12,6 +12,7 @@ import type { ObsLive } from '../state/useObsLive';
 import type { TwitchCount } from '../state/useTwitchCount';
 import type { YouTubeCount } from '../state/useYouTubeCount';
 import { CollapsibleSection } from './CollapsibleSection';
+import { GoalPicker, type GoalChoice } from './GoalPicker';
 import { ObsLivePanel } from './ObsLivePanel';
 import { PresetPicker } from './PresetPicker';
 import { TwitchPanel } from './TwitchPanel';
@@ -25,6 +26,7 @@ interface Props {
   live: ObsLive;
   youtube: YouTubeCount;
   twitch: TwitchCount;
+  goal: GoalChoice;
 }
 
 function ContentPanel({ config, onChange }: Pick<Props, 'config' | 'onChange'>) {
@@ -40,20 +42,21 @@ function ContentPanel({ config, onChange }: Pick<Props, 'config' | 'onChange'>) 
   }
 }
 
-export function Sidebar({ config, onChange, onSelectType, live, youtube, twitch }: Props) {
+export function Sidebar({ config, onChange, onSelectType, live, youtube, twitch, goal }: Props) {
   return (
     <aside className="order-2 w-full shrink-0 border-zinc-800 md:order-1 md:w-80 md:overflow-y-auto md:border-r">
       <WidgetTabs active={config.type} onSelect={onSelectType} />
       {config.type === 'goal' && (
         <>
+          <GoalPicker {...goal} />
+          {goal.source === 'twitch' && TWITCH_CLIENT_ID && <TwitchPanel twitch={twitch} />}
+          {goal.source === 'youtube' && RELAY_URL && <YouTubePanel youtube={youtube} />}
           <ObsLivePanel live={live} />
-          {TWITCH_CLIENT_ID && <TwitchPanel twitch={twitch} />}
-          {RELAY_URL && <YouTubePanel youtube={youtube} />}
         </>
       )}
       <PresetPicker config={config} onChange={onChange} />
       {/* Keyed so half-typed drafts never carry over between widgets. */}
-      <div key={config.type}>
+      <div key={config.type === 'goal' ? `goal-${goal.slot}` : config.type}>
         <CollapsibleSection title="Content" defaultOpen>
           <ContentPanel config={config} onChange={onChange} />
         </CollapsibleSection>
