@@ -25,7 +25,17 @@ interface StudioState {
   goalSlot: GoalSlot;
   /** Where each goal's Current comes from. */
   goalSources: [GoalSource, GoalSource];
+  /** Whether each goal counts followers or subscribers. */
+  goalKinds: [CountKind, CountKind];
 }
+
+/** YouTube and Kick offer no follower count. */
+export const sourceSupports = (source: GoalSource, kind: CountKind) =>
+  kind === 'subscribers' || source === 'manual' || source === 'twitch';
+
+/** Drafts from before goals had a type: Twitch meant followers. */
+const earlierKind = (source: GoalSource, goal: GoalConfig): CountKind =>
+  source === 'twitch' || goal.suffix === 'Followers' ? 'followers' : 'subscribers';
 
 const goalIn = (s: StudioState, slot: GoalSlot): GoalConfig => (slot === 0 ? s.configs.goal : s.goal2);
 
@@ -51,10 +61,11 @@ function savedState(): StudioState {
     goal2: defaultConfig('goal'),
     goalSlot: 0,
     goalSources: [earlierSource(), 'manual'],
+    goalKinds: ['subscribers', 'subscribers'],
   };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<StudioState> | null;
-    if (!saved) return state;
+    if (!saved) return { ...state, goalKinds: [earlierKind(state.goalSources[0], state.configs.goal), 'subscribers'] };
     if (saved.activeType && WIDGET_TYPES.includes(saved.activeType)) state.activeType = saved.activeType;
     for (const type of WIDGET_TYPES) {
       const config = saved.configs?.[type];
@@ -68,6 +79,14 @@ function savedState(): StudioState {
       const valid = (v: unknown): GoalSource => GOAL_SOURCES.find((source) => source === v) ?? 'manual';
       state.goalSources = [valid(saved.goalSources[0]), valid(saved.goalSources[1])];
     }
+    const kind = (slot: GoalSlot): CountKind => {
+      const value = saved.goalKinds?.[slot];
+      const source = state.goalSources[slot];
+      const chosen =
+        value === 'followers' || value === 'subscribers' ? value : earlierKind(source, goalIn(state, slot));
+      return sourceSupports(source, chosen) ? chosen : 'subscribers';
+    };
+    state.goalKinds = [kind(0), kind(1)];
   } catch {
     // Corrupt or blocked storage: start from defaults.
   }
@@ -145,6 +164,21 @@ export function useStudioState() {
     [],
   );
 
+  /** Sets what the selected goal counts, and drops a source that cannot provide it. */
+  const setGoalKind = useCallback(
+    (kind: CountKind) =>
+      setState((s) => {
+        const slot = s.goalSlot;
+        const goalKinds: [CountKind, CountKind] = [...s.goalKinds];
+        const goalSources: [GoalSource, GoalSource] = [...s.goalSources];
+        goalKinds[slot] = kind;
+        if (!sourceSupports(goalSources[slot], kind)) goalSources[slot] = 'manual';
+        const before = goalIn(s, slot);
+        return { ...withGoal(s, slot, withCount(before, before.current, kind)), goalKinds, goalSources };
+      }),
+    [],
+  );
+
   /** Applies an automatic count without switching to the goal tab. */
   const setGoalCount = useCallback(
     (slot: GoalSlot, current: number, kind: CountKind) =>
@@ -157,7 +191,8 @@ export function useStudioState() {
   );
 
   const reset = () => {
-    setConfig(defaultConfig(state.activeType));
+    const fresh = defaultConfig(state.activeType);
+    setConfig(fresh.type === 'goal' ? withCount(fresh, fresh.current, state.goalKinds[state.goalSlot]) : fresh);
     setViewport(null);
   };
 
@@ -168,6 +203,8 @@ export function useStudioState() {
     setGoalSlot,
     goalSources: state.goalSources,
     setGoalSource,
+    goalKinds: state.goalKinds,
+    setGoalKind,
     setGoalCount,
     setConfig,
     setActiveType,

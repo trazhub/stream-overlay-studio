@@ -3,8 +3,10 @@ import { TWITCH_CLIENT_ID } from '../../config/twitch';
 import {
   authorizeUrl,
   fetchFollowerTotal,
+  fetchSubscriberTotal,
   readRedirect,
   revokeToken,
+  SUBSCRIBER_SCOPE,
   TwitchAuthError,
   validateToken,
 } from '../../utils/twitch';
@@ -41,17 +43,30 @@ export function consumeTwitchRedirect(): void {
 interface Result {
   login: string;
   count: number | null;
+  /** null until the sign-in includes the subscriber permission. */
+  subscribers: number | null;
+  /** Why the subscriber total is missing. */
+  subscriberError: string;
+  canReadSubscribers: boolean;
   checkedAt: number | null;
   error: string;
 }
 
 export interface TwitchCount extends Result {
   connected: boolean;
-  connect: () => void;
+  connect: (withSubscribers: boolean) => void;
   disconnect: () => void;
 }
 
-const empty = (error = ''): Result => ({ login: '', count: null, checkedAt: null, error });
+const empty = (error = ''): Result => ({
+  login: '',
+  count: null,
+  subscribers: null,
+  subscriberError: '',
+  canReadSubscribers: false,
+  checkedAt: null,
+  error,
+});
 
 export function useTwitchCount(): TwitchCount {
   const [token, setToken] = useState(() => (TWITCH_CLIENT_ID ? stored(TOKEN_KEY, () => localStorage) : null));
@@ -70,7 +85,7 @@ export function useTwitchCount(): TwitchCount {
   useEffect(() => {
     if (!token) return;
     const abort = new AbortController();
-    let user: { user_id: string; login: string } | null = null;
+    let user: Awaited<ReturnType<typeof validateToken>> | null = null;
     let validatedAt = 0;
     const check = async () => {
       try {
@@ -79,7 +94,21 @@ export function useTwitchCount(): TwitchCount {
           validatedAt = Date.now();
         }
         const count = await fetchFollowerTotal(TWITCH_CLIENT_ID, token, user.user_id, abort.signal);
-        if (!abort.signal.aborted) setResult({ login: user.login, count, checkedAt: Date.now(), error: '' });
+        const canReadSubscribers = user.scopes?.includes(SUBSCRIBER_SCOPE) ?? false;
+        let subscribers: number | null = null;
+        let subscriberError = '';
+        if (canReadSubscribers) {
+          try {
+            subscribers = await fetchSubscriberTotal(TWITCH_CLIENT_ID, token, user.user_id, abort.signal);
+          } catch (error) {
+            if (error instanceof TwitchAuthError) throw error;
+            // Followers still work, for example on a channel that cannot have subscribers.
+            subscriberError = 'Twitch did not give a subscriber count. Subscriptions need Affiliate or Partner.';
+          }
+        }
+        if (abort.signal.aborted) return;
+        const { login } = user;
+        setResult({ login, count, subscribers, subscriberError, canReadSubscribers, checkedAt: Date.now(), error: '' });
       } catch (error) {
         if (abort.signal.aborted) return;
         if (error instanceof TwitchAuthError) forget(error.message);
@@ -95,7 +124,7 @@ export function useTwitchCount(): TwitchCount {
     };
   }, [token, forget]);
 
-  const connect = useCallback(() => {
+  const connect = useCallback((withSubscribers: boolean) => {
     const state = crypto.randomUUID();
     try {
       sessionStorage.setItem(STATE_KEY, state);
@@ -104,7 +133,7 @@ export function useTwitchCount(): TwitchCount {
       return;
     }
     const redirectUri = new URL('studio.html', window.location.href).href;
-    window.location.assign(authorizeUrl(TWITCH_CLIENT_ID, redirectUri, state));
+    window.location.assign(authorizeUrl(TWITCH_CLIENT_ID, redirectUri, state, withSubscribers ? SUBSCRIBER_SCOPE : ''));
   }, []);
 
   const disconnect = useCallback(() => {

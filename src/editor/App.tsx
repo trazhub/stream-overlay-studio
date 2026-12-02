@@ -14,16 +14,17 @@ export function App() {
   const youtube = useRelayCount('youtube');
   const kick = useRelayCount('kick');
   const twitch = useTwitchCount();
-  const { goals, goalSources, setGoalCount } = studio;
+  const { goals, goalSources, goalKinds, setGoalCount } = studio;
   // Also re-applies after a reset or import replaces a value.
   useEffect(() => {
     goalSources.forEach((source, i) => {
       const slot = i as 0 | 1;
-      if (source === 'twitch' && twitch.count !== null) setGoalCount(slot, twitch.count, 'followers');
+      const fromTwitch = goalKinds[slot] === 'followers' ? twitch.count : twitch.subscribers;
+      if (source === 'twitch' && fromTwitch !== null) setGoalCount(slot, fromTwitch, goalKinds[slot]);
       if (source === 'youtube' && youtube.count !== null) setGoalCount(slot, youtube.count, 'subscribers');
       if (source === 'kick' && kick.count !== null) setGoalCount(slot, kick.count, 'subscribers');
     });
-  }, [twitch.count, youtube.count, kick.count, goalSources, goals, setGoalCount]);
+  }, [twitch.count, twitch.subscribers, youtube.count, kick.count, goalKinds, goalSources, goals, setGoalCount]);
   const [toast, setToast] = useState<{ message: string; id: number } | null>(null);
   const notify = useCallback((message: string) => setToast({ message, id: Date.now() }), []);
 
@@ -56,6 +57,8 @@ export function App() {
             source: goalSources[studio.goalSlot],
             onSlot: studio.setGoalSlot,
             onSource: studio.setGoalSource,
+            kind: goalKinds[studio.goalSlot],
+            onKind: studio.setGoalKind,
           }}
           config={studio.config}
           onChange={studio.setConfig}

@@ -16,6 +16,11 @@ describe('twitch sign-in', () => {
     });
   });
 
+  it('asks for the subscriber permission only when told to', () => {
+    const url = new URL(authorizeUrl('id1', page, 's1', 'channel:read:subscriptions'));
+    expect(url.searchParams.get('scope')).toBe('channel:read:subscriptions');
+  });
+
   it('reads the token when the state matches', () => {
     expect(readRedirect(new URL(`${page}#access_token=abc&state=s1`), 's1')).toEqual({ token: 'abc' });
   });

@@ -50,7 +50,7 @@ export function Sidebar({ config, onChange, onSelectType, live, youtube, kick, t
       {config.type === 'goal' && (
         <>
           <GoalPicker {...goal} />
-          {goal.source === 'twitch' && TWITCH_CLIENT_ID && <TwitchPanel twitch={twitch} />}
+          {goal.source === 'twitch' && TWITCH_CLIENT_ID && <TwitchPanel twitch={twitch} kind={goal.kind} />}
           {goal.source === 'youtube' && RELAY_URL && <RelayPanel key="youtube" platform="youtube" relay={youtube} />}
           {goal.source === 'kick' && RELAY_URL && <RelayPanel key="kick" platform="kick" relay={kick} />}
           <ObsLivePanel live={live} />

@@ -1,18 +1,21 @@
 import { RELAY_URL } from '../../config/relay';
 import { TWITCH_CLIENT_ID } from '../../config/twitch';
 import { Select } from '../controls/Select';
-import type { GoalSlot, GoalSource } from '../state/useStudioState';
+import type { CountKind } from '../../utils/goalLabels';
+import { sourceSupports, type GoalSlot, type GoalSource } from '../state/useStudioState';
 
 export interface GoalChoice {
   slot: GoalSlot;
   source: GoalSource;
   onSlot: (slot: GoalSlot) => void;
   onSource: (source: GoalSource) => void;
+  kind: CountKind;
+  onKind: (kind: CountKind) => void;
 }
 
-const NAMES: Record<GoalSource, string> = { manual: 'Manual', twitch: 'Twitch followers', youtube: 'YouTube subscribers', kick: 'Kick subscribers' };
+const NAMES: Record<GoalSource, string> = { manual: 'Manual', twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick' };
 
-export function GoalPicker({ slot, source, onSlot, onSource }: GoalChoice) {
+export function GoalPicker({ slot, source, onSlot, onSource, kind, onKind }: GoalChoice) {
   const sources: GoalSource[] = ['manual'];
   if (TWITCH_CLIENT_ID) sources.push('twitch');
   if (RELAY_URL) sources.push('youtube', 'kick');
@@ -32,7 +35,17 @@ export function GoalPicker({ slot, source, onSlot, onSource }: GoalChoice) {
           </button>
         ))}
       </div>
-      <Select label="Count from" value={source} options={sources} format={(s) => NAMES[s]} onChange={onSource} />
+      <Select label="Goal type" value={kind} options={['followers', 'subscribers'] as const} onChange={onKind} />
+      <Select
+        label="Count from"
+        value={source}
+        options={sources.filter((s) => sourceSupports(s, kind))}
+        format={(s) => NAMES[s]}
+        onChange={onSource}
+      />
+      {kind === 'followers' && (
+        <p className="text-xs text-zinc-500">YouTube and Kick can only count subscribers.</p>
+      )}
     </div>
   );
 }

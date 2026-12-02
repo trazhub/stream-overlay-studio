@@ -1,13 +1,16 @@
-/** Twitch sign-in without a server (implicit grant) and the follower total. No scopes are requested. */
+/** Twitch sign-in without a server (implicit grant), and follower and subscriber totals. */
+
+/** Needed only for the subscriber total; followers need no permission. */
+export const SUBSCRIBER_SCOPE = 'channel:read:subscriptions';
 
 const AUTH = 'https://id.twitch.tv/oauth2';
 
-export function authorizeUrl(clientId: string, redirectUri: string, state: string): string {
+export function authorizeUrl(clientId: string, redirectUri: string, state: string, scope = ''): string {
   const query = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: 'token',
-    scope: '',
+    scope,
     state,
   });
   return `${AUTH}/authorize?${query}`;
@@ -36,7 +39,7 @@ async function get<T>(url: string, headers: Record<string, string>, signal: Abor
 
 /** Twitch asks apps to run this at start and every hour. */
 export function validateToken(token: string, signal: AbortSignal) {
-  return get<{ user_id: string; login: string }>(`${AUTH}/validate`, { Authorization: `OAuth ${token}` }, signal);
+  return get<{ user_id: string; login: string; scopes?: string[] | null }>(`${AUTH}/validate`, { Authorization: `OAuth ${token}` }, signal);
 }
 
 export async function fetchFollowerTotal(clientId: string, token: string, userId: string, signal: AbortSignal) {
@@ -46,6 +49,17 @@ export async function fetchFollowerTotal(clientId: string, token: string, userId
     signal,
   );
   if (typeof body.total !== 'number') throw new Error('Twitch sent no follower total');
+  return body.total;
+}
+
+/** Only the channel's own sign-in, with SUBSCRIBER_SCOPE, can read this. */
+export async function fetchSubscriberTotal(clientId: string, token: string, userId: string, signal: AbortSignal) {
+  const body = await get<{ total?: unknown }>(
+    `https://api.twitch.tv/helix/subscriptions?first=1&broadcaster_id=${encodeURIComponent(userId)}`,
+    { Authorization: `Bearer ${token}`, 'Client-Id': clientId },
+    signal,
+  );
+  if (typeof body.total !== 'number') throw new Error('Twitch sent no subscriber total');
   return body.total;
 }
 
