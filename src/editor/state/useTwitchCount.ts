@@ -15,6 +15,23 @@ const TOKEN_KEY = 'overlay-studio:twitch-token';
 const STATE_KEY = 'overlay-studio:twitch-state';
 const POLL_MS = 60_000;
 const VALIDATE_MS = 3_600_000;
+const REQUEST_TIMEOUT_MS = 10_000;
+
+function requestSignal(parent: AbortSignal): AbortSignal {
+  return typeof AbortSignal.any === 'function' && typeof AbortSignal.timeout === 'function'
+    ? AbortSignal.any([parent, AbortSignal.timeout(REQUEST_TIMEOUT_MS)])
+    : parent;
+}
+
+function randomState(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (globalThis.crypto?.getRandomValues) {
+    globalThis.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
 
 let redirectError = '';
 
@@ -28,16 +45,23 @@ function stored(key: string, storage: () => Storage): string | null {
 
 /** Call once before rendering: keeps the token and removes it from the address bar. */
 export function consumeTwitchRedirect(): void {
-  const result = readRedirect(new URL(window.location.href), stored(STATE_KEY, () => sessionStorage));
-  if (!result) return;
-  try {
-    sessionStorage.removeItem(STATE_KEY);
-    if ('token' in result) localStorage.setItem(TOKEN_KEY, result.token);
-    else redirectError = result.error;
-  } catch {
-    redirectError = 'Your browser blocked storage, so Twitch could not be connected.';
+  const url = new URL(window.location.href);
+  const hash = new URLSearchParams(url.hash.slice(1));
+  const hasOAuthParams = hash.has('access_token') || hash.has('error') || url.searchParams.has('error');
+  const result = readRedirect(url, stored(STATE_KEY, () => sessionStorage));
+  if (result) {
+    try {
+      sessionStorage.removeItem(STATE_KEY);
+      if ('token' in result) localStorage.setItem(TOKEN_KEY, result.token);
+      else redirectError = result.error;
+    } catch {
+      redirectError = 'Your browser blocked storage, so Twitch could not be connected.';
+    }
   }
-  window.history.replaceState(null, '', window.location.pathname);
+  // Always strip OAuth tokens/errors from the URL bar, even if the state check failed.
+  if (result || hasOAuthParams) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
 }
 
 interface Result {
@@ -89,17 +113,18 @@ export function useTwitchCount(): TwitchCount {
     let validatedAt = 0;
     const check = async () => {
       try {
+        const signal = requestSignal(abort.signal);
         if (!user || Date.now() - validatedAt >= VALIDATE_MS) {
-          user = await validateToken(token, abort.signal);
+          user = await validateToken(token, signal);
           validatedAt = Date.now();
         }
-        const count = await fetchFollowerTotal(TWITCH_CLIENT_ID, token, user.user_id, abort.signal);
+        const count = await fetchFollowerTotal(TWITCH_CLIENT_ID, token, user.user_id, signal);
         const canReadSubscribers = user.scopes?.includes(SUBSCRIBER_SCOPE) ?? false;
         let subscribers: number | null = null;
         let subscriberError = '';
         if (canReadSubscribers) {
           try {
-            subscribers = await fetchSubscriberTotal(TWITCH_CLIENT_ID, token, user.user_id, abort.signal);
+            subscribers = await fetchSubscriberTotal(TWITCH_CLIENT_ID, token, user.user_id, signal);
           } catch (error) {
             if (error instanceof TwitchAuthError) throw error;
             // Followers still work, for example on a channel that cannot have subscribers.
@@ -125,7 +150,7 @@ export function useTwitchCount(): TwitchCount {
   }, [token, forget]);
 
   const connect = useCallback((withSubscribers: boolean) => {
-    const state = crypto.randomUUID();
+    const state = randomState();
     try {
       sessionStorage.setItem(STATE_KEY, state);
     } catch {

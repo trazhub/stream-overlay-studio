@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+Disallow: /widget.html
+
+# Explicitly welcome AI search crawlers
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /widget.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /widget.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /widget.html
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /widget.html
+
+Sitemap: https://studio.voxelport.in/sitemap.xml

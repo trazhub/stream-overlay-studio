@@ -61,4 +61,26 @@ describe('urlState', () => {
     const decoded = decodeConfig(search({ v: 1, type: 'ticker', messages: Array(500).fill('x') }));
     expect(decoded.type === 'ticker' && decoded.messages.length).toBe(20);
   });
+
+  it('sanitizes boxStyle and textEffect and defaults old configs safely', () => {
+    const oldConfig = decodeConfig(search({ v: 1, type: 'goal', theme: { textColor: '#ffffff' } }));
+    expect(oldConfig.theme.boxStyle).toBe('flat');
+    expect(oldConfig.theme.textEffect).toBe('none');
+
+    const badStyle = decodeConfig(
+      search({ v: 1, type: 'goal', theme: { boxStyle: 'evil" onload="x', textEffect: 'blink' } }),
+    );
+    expect(badStyle.theme.boxStyle).toBe('flat');
+    expect(badStyle.theme.textEffect).toBe('none');
+
+    const validStyle = decodeConfig(search({ v: 1, type: 'goal', theme: { boxStyle: 'holo', textEffect: '3d' } }));
+    expect(validStyle.theme.boxStyle).toBe('holo');
+    expect(validStyle.theme.textEffect).toBe('3d');
+  });
+
+  it('rejects oversized decompressed payloads', () => {
+    // Highly compressible string that expands past the 200KB safety cap.
+    const bomb = `?v=1&d=${compressToEncodedURIComponent(JSON.stringify({ v: 1, type: 'goal', title: 'a'.repeat(250_000) }))}`;
+    expect(decodeConfig(bomb)).toEqual(fallback);
+  });
 });

@@ -46,7 +46,9 @@ export function TickerWidget({ config }: { config: TickerConfig }) {
     <div className="ticker-wrap">
       <Surface className="ticker">
         {config.badge.enabled && config.badge.text && (
-          <div className="ticker-badge">{config.badge.text}</div>
+          <div className="ticker-badge">
+            <span>{config.badge.text}</span>
+          </div>
         )}
         <div ref={viewport} className="ticker-viewport">
           {hasMessages && (

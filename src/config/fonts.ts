@@ -15,6 +15,12 @@ export const FONT_AVAILABLE_WEIGHTS: Record<FontFamily, readonly FontWeight[]> =
   Nunito: ALL,
   Quicksand: UP_TO_700,
   'JetBrains Mono': ALL,
+  'Bebas Neue': [400],
+  Righteous: [400],
+  'Russo One': [400],
+  Bungee: [400],
+  'Press Start 2P': [400],
+  'Permanent Marker': [400],
 };
 
 export function nearestWeight(family: FontFamily, wanted: FontWeight): FontWeight {

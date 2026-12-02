@@ -1,14 +1,36 @@
-import { SHADOWS, type Theme } from '../../types/widget';
+import { BOX_STYLES, SHADOWS, TEXT_EFFECTS, type BoxStyle, type TextEffect, type Theme } from '../../types/widget';
 import { ColorField } from '../controls/ColorField';
 import { Select } from '../controls/Select';
 import { Slider } from '../controls/Slider';
 import type { PanelProps } from './types';
+
+const BOX_LABELS: Record<BoxStyle, string> = {
+  flat: 'Flat',
+  gradient: 'Gradient',
+  slanted: 'Slanted',
+  double: 'Double border',
+  sticker: 'Sticker',
+  tape: 'Hazard tape',
+  pixel: 'Pixel',
+  holo: 'Holographic',
+};
+
+const TEXT_LABELS: Record<TextEffect, string> = {
+  none: 'None',
+  gradient: 'Gradient',
+  glow: 'Glow',
+  '3d': '3D',
+};
 
 export function ThemePanel({ config, onChange }: PanelProps) {
   const { theme } = config;
   const set = (patch: Partial<Theme>) => onChange({ ...config, theme: { ...theme, ...patch, preset: 'custom' } });
   return (
     <>
+      <div className="grid grid-cols-2 gap-2">
+        <Select label="Box style" value={theme.boxStyle} options={BOX_STYLES} format={(v) => BOX_LABELS[v]} onChange={(boxStyle) => set({ boxStyle })} />
+        <Select label="Text effect" value={theme.textEffect} options={TEXT_EFFECTS} format={(v) => TEXT_LABELS[v]} onChange={(textEffect) => set({ textEffect })} />
+      </div>
       <div className="grid grid-cols-2 gap-2">
         <ColorField label="Text" value={theme.textColor} onChange={(textColor) => set({ textColor })} />
         <ColorField label="Accent" value={theme.accentColor} onChange={(accentColor) => set({ accentColor })} />

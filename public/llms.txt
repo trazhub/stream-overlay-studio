@@ -1,0 +1,43 @@
+# VoxelOverlays
+
+> Free, open-source animated stream overlay maker for OBS Studio, Streamlabs Desktop, Meld Studio, and any browser-source streaming software. No account, no subscription, and no watermark.
+
+Website: https://studio.voxelport.in/
+Studio Editor: https://studio.voxelport.in/studio.html
+API Status: https://studio.voxelport.in/status.html
+Source Code: https://github.com/trazhub/stream-overlay-studio
+
+## What VoxelOverlays Does
+
+VoxelOverlays lets streamers design animated browser-source overlays directly in their browser and paste a single link into OBS Studio or Streamlabs Desktop. Every overlay's configuration is compressed directly into its URL, so there is no login or cloud database required.
+
+## Included Widgets
+
+- **Countdown Timer**: Starting soon / BRB timer counting down for a fixed duration or to a specific date/time, with linear progress bar or circular ring styles.
+- **Social Rotator**: Animated pill, card, or minimal handle rotator cycling through YouTube, Twitch, Kick, Discord, X/Twitter, Instagram, TikTok, and custom links.
+- **Live Subscriber & Follower Goal Bar**: Supports up to two simultaneous goals with live OBS WebSocket updates (no browser source reload needed) and automatic count syncing for **Twitch** (followers & subscribers), **YouTube** (subscribers), and **Kick** (subscribers).
+- **Scrolling Announcement Ticker**: Smooth infinite horizontal marquee bar with customizable badge (e.g., LIVE), speed, and separator icons.
+
+## Styling & Customization
+
+- 12 built-in presets: Minimal Dark, Neon Cyber, Glassmorphism, Brutalist, Cozy Pastel, Arcade (pixel), Synthwave, Esports (slanted), Neon Sign, Sticker, Hazard, and Holo (animated holographic).
+- Full control over Google Fonts, colors, gradients, borders, corner radius, shadows, box styles, and text effects (gradient, glow, 3D).
+- JSON export and import for sharing or backing up widget configs.
+
+## Compatible Streaming Software
+
+Works in any streaming app that supports Browser Sources, including:
+- OBS Studio
+- Streamlabs Desktop
+- StreamElements SE.Live
+- Meld Studio
+- PRISM Live Studio
+- XSplit Broadcaster
+
+## Key Pages
+
+- [Home](https://studio.voxelport.in/): Overview, live interactive widget preview, and FAQ.
+- [Studio](https://studio.voxelport.in/studio.html): Visual overlay editor and OBS URL generator.
+- [API Status](https://studio.voxelport.in/status.html): Live diagnostics for YouTube, Kick, Twitch, Google Fonts, and local OBS WebSocket.
+- [Privacy Policy](https://studio.voxelport.in/privacy.html): Zero-account, zero-tracking privacy practices.
+- [Terms & Legal](https://studio.voxelport.in/terms.html): Open-source terms and third-party disclaimers.

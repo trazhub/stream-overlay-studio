@@ -1,4 +1,4 @@
-# Stream Overlay Studio
+# VoxelOverlays
 
 Design animated stream overlays in the browser and add them to OBS as a Browser Source. There is no backend or account: each overlay's settings are stored in its URL.
 
@@ -75,7 +75,7 @@ The relay is a Cloudflare Worker in `worker/` that holds one YouTube API key, so
 
 ## Two goals at once
 
-The **Goal** tab holds **Goal 1** and **Goal 2**. Each has its own settings, its own **Count from** choice (manual, Twitch, YouTube or Kick). **Goal type** picks followers or subscribers; only Twitch and manual goals can count followers and its own OBS URL. Add one Browser source for each. One OBS connection updates both.
+The **Goal** tab holds **Goal 1** and **Goal 2**. Each has its own settings, its own **Count from** choice (manual, Twitch, YouTube or Kick) and its own OBS URL. **Goal type** picks followers or subscribers; only Twitch and manual goals can count followers. Add one Browser source for each. One OBS connection updates both.
 
 ## Show your Twitch followers or subscribers
 

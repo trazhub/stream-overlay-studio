@@ -3,7 +3,20 @@ export const SCHEMA_VERSION = 1 as const;
 export const WIDGET_TYPES = ['countdown', 'social', 'goal', 'ticker'] as const;
 export type WidgetType = (typeof WIDGET_TYPES)[number];
 
-export const PRESET_IDS = ['minimal-dark', 'neon-cyber', 'glass', 'brutalist', 'cozy-pastel'] as const;
+export const PRESET_IDS = [
+  'minimal-dark',
+  'neon-cyber',
+  'glass',
+  'brutalist',
+  'cozy-pastel',
+  'arcade',
+  'synthwave',
+  'esports',
+  'neon-sign',
+  'sticker',
+  'hazard',
+  'holo',
+] as const;
 export type PresetId = (typeof PRESET_IDS)[number];
 
 export const FONT_FAMILIES = [
@@ -17,6 +30,12 @@ export const FONT_FAMILIES = [
   'Nunito',
   'Quicksand',
   'JetBrains Mono',
+  'Bebas Neue',
+  'Righteous',
+  'Russo One',
+  'Bungee',
+  'Press Start 2P',
+  'Permanent Marker',
 ] as const;
 export type FontFamily = (typeof FONT_FAMILIES)[number];
 
@@ -36,6 +55,14 @@ export interface Typography {
 export const SHADOWS = ['none', 'soft', 'glow', 'hard'] as const;
 export type ShadowStyle = (typeof SHADOWS)[number];
 
+/** The shape and fill of the panel, beyond its colours. */
+export const BOX_STYLES = ['flat', 'gradient', 'slanted', 'double', 'sticker', 'tape', 'pixel', 'holo'] as const;
+export type BoxStyle = (typeof BOX_STYLES)[number];
+
+/** Applied to the big text: titles, numbers, handles and ticker messages. */
+export const TEXT_EFFECTS = ['none', 'gradient', 'glow', '3d'] as const;
+export type TextEffect = (typeof TEXT_EFFECTS)[number];
+
 export interface Theme {
   preset: PresetId | 'custom';
   /** All colours are #rrggbb. */
@@ -52,6 +79,8 @@ export interface Theme {
   shadow: ShadowStyle;
   /** Backdrop blur in px. */
   blur: number;
+  boxStyle: BoxStyle;
+  textEffect: TextEffect;
 }
 
 interface BaseConfig<T extends WidgetType> {

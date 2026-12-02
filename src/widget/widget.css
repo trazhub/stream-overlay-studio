@@ -62,6 +62,132 @@ body {
   background: linear-gradient(90deg, var(--accent), var(--accent2));
 }
 
+/* Box styles. The round countdown keeps its circle in every style. */
+.box-gradient .surface {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 45%, var(--bg-solid)),
+    var(--bg) 55%,
+    color-mix(in srgb, var(--accent2) 40%, var(--bg-solid))
+  );
+}
+
+.box-slanted .surface:not(.countdown-ring, .ticker) {
+  border-left: 0.35em solid var(--accent);
+  border-radius: 0.15em;
+  transform: skewX(-10deg);
+}
+.box-slanted .surface:not(.countdown-ring, .ticker) > * {
+  transform: skewX(10deg);
+}
+.box-slanted .ticker-badge {
+  margin-left: -0.6em;
+  padding-left: 1.6em;
+  padding-right: 1.4em;
+  transform: skewX(-14deg);
+}
+.box-slanted .ticker-badge > * {
+  transform: skewX(14deg);
+}
+
+.box-double .surface {
+  outline: max(2px, var(--border-width)) solid var(--accent2);
+  outline-offset: 0.3em;
+}
+
+.box-sticker .surface {
+  border: 0.2em solid var(--border);
+  box-shadow:
+    0 0.3em 0 rgba(0, 0, 0, 0.25),
+    0 0.6em 1.2em rgba(0, 0, 0, 0.3);
+}
+.box-sticker .surface:not(.ticker) {
+  transform: rotate(-2deg);
+}
+
+.box-tape .surface:not(.countdown-ring) {
+  border: 0;
+  background:
+    repeating-linear-gradient(-45deg, var(--accent) 0 0.5em, var(--bg-solid) 0.5em 1em) top / 100% 0.4em no-repeat,
+    repeating-linear-gradient(-45deg, var(--accent) 0 0.5em, var(--bg-solid) 0.5em 1em) bottom / 100% 0.4em no-repeat,
+    var(--bg);
+}
+
+/* Notched corners drawn with shadows, so nothing is clipped. */
+.box-pixel .surface:not(.countdown-ring) {
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 -0.25em 0 0 var(--border),
+    0 0.25em 0 0 var(--border),
+    -0.25em 0 0 0 var(--border),
+    0.25em 0 0 0 var(--border),
+    0.25em 0.5em 0 0 rgba(0, 0, 0, 0.45),
+    0.5em 0.25em 0 0 rgba(0, 0, 0, 0.45);
+}
+.box-pixel .track {
+  border-radius: 0;
+}
+
+.box-holo .surface {
+  border: max(2px, var(--border-width)) solid transparent;
+  background:
+    linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.14) 50%, transparent 60%) padding-box,
+    linear-gradient(var(--bg-solid), var(--bg-solid)) padding-box,
+    linear-gradient(110deg, var(--accent), var(--accent2), #ffffff, var(--accent), var(--accent2)) border-box;
+  background-size:
+    250% 100%,
+    100% 100%,
+    300% 100%;
+  animation: holo 6s linear infinite;
+}
+
+@keyframes holo {
+  from {
+    background-position:
+      100% 0,
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -150% 0,
+      0 0,
+      150% 0;
+  }
+}
+
+/* Text effects, on the large text only so small labels stay readable. */
+.text-gradient :is(.countdown-time, .countdown-end, .goal-title, .goal-percent, .social-handle, .ticker-item) {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-glow :is(.countdown-time, .countdown-end, .goal-title, .goal-percent, .social-handle, .ticker-item) {
+  text-shadow:
+    0 0 0.08em var(--text),
+    0 0 0.3em var(--accent),
+    0 0 0.7em var(--accent);
+}
+
+.text-3d :is(.countdown-time, .countdown-end, .goal-title, .goal-percent, .social-handle, .ticker-item) {
+  text-shadow:
+    0.04em 0.04em 0 var(--accent2),
+    0.08em 0.08em 0 color-mix(in srgb, var(--accent2) 55%, #000);
+}
+
+/* Give glows and 3D shadows breathing room inside ellipsis-clipped labels. */
+.text-glow :is(.social-handle, .goal-title) {
+  padding: 0.4em 0.5em;
+  margin: -0.4em -0.5em;
+}
+.text-3d :is(.social-handle, .goal-title) {
+  padding: 0.15em 0.2em;
+  margin: -0.15em -0.2em;
+}
+
 /* Countdown */
 .countdown {
   display: flex;
@@ -100,7 +226,7 @@ body {
 
 .digit {
   display: inline-block;
-  width: 0.78em;
+  min-width: 0.78em;
   text-align: center;
 }
 
@@ -338,6 +464,8 @@ body {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  /* Fade the text in and out at the edges instead of cutting it off at the badge. */
+  mask-image: linear-gradient(90deg, transparent, #000 1.5em, #000 calc(100% - 1.5em), transparent);
 }
 
 .ticker-track {

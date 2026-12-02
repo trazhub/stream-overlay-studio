@@ -103,7 +103,10 @@ export function WidgetApp() {
   useEffect(() => loadFont({ fontFamily, fontWeight }), [fontFamily, fontWeight]);
 
   return (
-    <div className="stage" style={cssVariables(config)}>
+    <div
+      className={`stage box-${config.theme.boxStyle} text-${config.theme.textEffect}`}
+      style={cssVariables(config)}
+    >
       <Widget key={config.type} config={config} />
     </div>
   );

@@ -58,9 +58,12 @@ export function ActionBar({ config, viewport, onImport, onReset, notify }: Props
 
   return (
     <header className="flex flex-wrap items-center gap-2 border-b border-zinc-800 px-4 py-2.5">
-      <h1 className="mr-auto text-sm font-bold">
-        <a href="./" className="hover:underline">
-          Stream Overlay Studio
+      <h1 className="mr-auto text-sm font-bold tracking-tight">
+        <a href="./" className="inline-flex items-center gap-2 hover:opacity-90">
+          <img src="./logo.svg" width={24} height={24} alt="" aria-hidden="true" className="size-6 shrink-0" />
+          <span>
+            Voxel<span className="bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">Overlays</span>
+          </span>
         </a>
       </h1>
       {isLocal && <span className="text-xs text-amber-400">Local URL: works only while this server runs.</span>}

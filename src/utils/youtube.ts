@@ -34,10 +34,10 @@ export function readSubscriberCount(body: ApiResponse): number {
   const statistics = body.items?.[0]?.statistics;
   if (!statistics) throw new YouTubeError('No channel found with that handle or ID.');
   const count = Number(statistics.subscriberCount);
-  if (statistics.hiddenSubscriberCount || !Number.isFinite(count)) {
+  if (statistics.hiddenSubscriberCount || !Number.isFinite(count) || count < 0) {
     throw new YouTubeError('This channel hides its subscriber count.');
   }
-  return count;
+  return Math.floor(count);
 }
 
 export async function fetchSubscriberCount(apiKey: string, channel: string, signal: AbortSignal): Promise<number> {
@@ -45,5 +45,14 @@ export async function fetchSubscriberCount(apiKey: string, channel: string, sign
   if (!target) throw new YouTubeError('Enter a handle such as @yourchannel, or a channel ID.');
   const query = new URLSearchParams({ part: 'statistics', key: apiKey, ...target });
   const response = await fetch(`https://www.googleapis.com/youtube/v3/channels?${query}`, { signal });
-  return readSubscriberCount((await response.json()) as ApiResponse);
+  let body: ApiResponse;
+  try {
+    body = (await response.json()) as ApiResponse;
+  } catch {
+    throw new YouTubeError(`YouTube sent an unexpected response (${response.status}).`);
+  }
+  if (!response.ok && !body.error) {
+    throw new YouTubeError(`YouTube refused the request (${response.status}).`);
+  }
+  return readSubscriberCount(body);
 }

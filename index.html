@@ -3,51 +3,164 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Free animated stream overlays for OBS: countdown, social, goal and ticker widgets. No account needed." />
-    <link rel="icon" href="data:," />
-    <title>Stream Overlay Studio: free overlays for OBS</title>
+    <meta name="description" content="Free animated stream overlays for OBS Studio and Streamlabs Desktop. Create countdown timers, live Twitch/YouTube/Kick subscriber & follower goal bars, social rotators, and scrolling tickers — no account or watermark." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="canonical" href="https://studio.voxelport.in/" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VoxelOverlays" />
+    <meta property="og:title" content="VoxelOverlays — Free Animated Overlays for OBS & Streamlabs" />
+    <meta property="og:description" content="Design custom animated countdown timers, live Twitch/YouTube/Kick goal bars, social rotators, and scrolling tickers for OBS Studio and Streamlabs. 100% free, no account, no watermark." />
+    <meta property="og:url" content="https://studio.voxelport.in/" />
+    <meta property="og:image" content="https://studio.voxelport.in/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="VoxelOverlays — Free animated overlays for OBS Studio and Streamlabs" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="VoxelOverlays — Free Animated Overlays for OBS & Streamlabs" />
+    <meta name="twitter:description" content="Free animated stream overlays for OBS Studio & Streamlabs: countdown, live Twitch/YouTube/Kick goals, social rotator & ticker. No account or watermark." />
+    <meta name="twitter:image" content="https://studio.voxelport.in/og-card.png" />
+    <title>VoxelOverlays — Free Animated Stream Overlays for OBS &amp; Streamlabs</title>
     <link rel="stylesheet" href="/src/home/home.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "VoxelOverlays",
+            "url": "https://studio.voxelport.in/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Web, OBS Studio, Streamlabs Desktop, Meld Studio, PRISM Live",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "description": "Free, open-source browser-source stream overlay maker for OBS Studio and Streamlabs Desktop. Design animated countdown timers, social rotators, live Twitch/YouTube/Kick subscriber and follower goal bars, and scrolling tickers with no account or watermark.",
+            "image": "https://studio.voxelport.in/og-card.png",
+            "featureList": [
+              "Animated Starting Soon & BRB Countdown Timer (bar or circular ring)",
+              "Live Subscriber & Follower Goal Bars for Twitch, YouTube, and Kick",
+              "Dual simultaneous goals with live OBS WebSocket updates",
+              "Animated Social Handle Rotator (pill, card, minimal layouts)",
+              "Scrolling Announcement Ticker with customizable LIVE badge",
+              "12 built-in presets including Arcade, Synthwave, Esports, Neon Sign, Sticker, Hazard, and Holo",
+              "No account, no login, no watermark — settings stored directly in your Browser Source URL"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is VoxelOverlays really free with no watermark or account?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. VoxelOverlays is 100% free and open source with no login, no subscription, and no watermark on your stream."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does VoxelOverlays work with OBS Studio and Streamlabs Desktop?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Every overlay is a standard Browser Source URL, so it works in OBS Studio, Streamlabs Desktop, SE.Live, Meld Studio, PRISM Live, and XSplit."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can goal bars update automatically from Twitch, YouTube, and Kick?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. In the Goal tab you can sync Twitch followers or subscribers, YouTube subscribers, or Kick subscribers automatically, and push live updates straight to OBS via OBS WebSocket without reloading the source."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where are my overlay settings saved?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Your settings are compressed directly inside the Browser Source URL you copy, and your drafts stay locally in your browser. You can also export and import configs as JSON files."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <header class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
-      <span class="text-sm font-bold">Stream Overlay Studio</span>
+    <div class="glow" aria-hidden="true"></div>
+    <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+      <a href="./" class="flex items-center gap-2.5 text-sm font-bold tracking-tight text-zinc-100">
+        <img class="logo" src="./logo.svg" width="28" height="28" alt="" aria-hidden="true" />
+        <span>Voxel<span class="gradient-text">Overlays</span></span>
+      </a>
       <nav class="flex items-center gap-4 text-sm">
-        <a class="link" href="https://github.com/trazhub/stream-overlay-studio">GitHub</a>
+        <a class="link" href="./status.html">Status</a>
+        <a class="link" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="button" href="./studio.html">Open Studio</a>
       </nav>
     </header>
 
-    <main class="mx-auto max-w-5xl px-5">
-      <section class="py-16 text-center sm:py-24">
-        <h1 class="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
-          Animated overlays for your stream, in minutes
+    <main class="mx-auto max-w-6xl px-5">
+      <section class="pt-12 pb-20 text-center sm:pt-20">
+        <p class="pill">Free · No account · OBS &amp; Streamlabs</p>
+        <h1 class="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
+          Animated overlays for your stream, <span class="gradient-text">in minutes</span>
         </h1>
         <p class="mx-auto mt-5 max-w-xl text-lg text-pretty text-zinc-400">
-          Design a widget in your browser, copy its link and paste it into OBS. Free, with no account.
+          Design a widget in your browser, copy its link and paste it into OBS Studio or Streamlabs. Built for Twitch, YouTube and Kick — free, with no account or watermark.
         </p>
-        <a class="button mt-8 px-6! py-3! text-base!" href="./studio.html">Create an overlay</a>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <a class="button button-lg" href="./studio.html">Create an overlay</a>
+          <a class="button button-lg button-ghost" href="#widgets">See the widgets</a>
+        </div>
+
+        <figure class="stream mt-14 sm:mt-16">
+          <div class="stream-bar" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <p>Scene: Starting soon</p>
+          </div>
+          <div class="stream-screen">
+            <div class="scene" aria-hidden="true"><div class="scene-sun"></div><div class="scene-grid"></div></div>
+            <div class="stream-canvas" aria-hidden="true">
+              <div class="overlay overlay-goal"><iframe data-widget="goal" data-font="36" title="Goal widget" tabindex="-1"></iframe></div>
+              <div class="overlay overlay-countdown"><iframe data-widget="countdown" data-font="36" title="Countdown widget" tabindex="-1"></iframe></div>
+              <div class="overlay overlay-social"><iframe data-widget="social" data-font="36" title="Social widget" tabindex="-1"></iframe></div>
+              <div class="overlay overlay-ticker"><iframe data-widget="ticker" data-font="36" title="Ticker widget" tabindex="-1"></iframe></div>
+            </div>
+          </div>
+          <figcaption>These are the real widgets, running just as they do in OBS.</figcaption>
+        </figure>
       </section>
 
       <section aria-labelledby="widgets">
+        <p class="eyebrow">Widgets</p>
         <h2 id="widgets" class="heading">Four widgets</h2>
         <div class="grid gap-4 md:grid-cols-2">
           <article class="card">
-            <div class="demo"><iframe data-widget="countdown" title="Countdown example" tabindex="-1"></iframe></div>
+            <div class="demo"><iframe data-widget="countdown" title="Countdown example" loading="lazy" tabindex="-1"></iframe></div>
             <h3>Countdown</h3>
             <p>Count down for a set time or to a date, with a bar or ring.</p>
           </article>
           <article class="card">
-            <div class="demo"><iframe data-widget="social" title="Social example" tabindex="-1"></iframe></div>
+            <div class="demo"><iframe data-widget="social" title="Social example" loading="lazy" tabindex="-1"></iframe></div>
             <h3>Social</h3>
             <p>Rotate through your accounts, one at a time.</p>
           </article>
           <article class="card">
-            <div class="demo"><iframe data-widget="goal" title="Goal example" tabindex="-1"></iframe></div>
+            <div class="demo"><iframe data-widget="goal" title="Goal example" loading="lazy" tabindex="-1"></iframe></div>
             <h3>Goal</h3>
             <p>Show progress towards a target, and update it live in OBS.</p>
           </article>
           <article class="card">
-            <div class="demo"><iframe data-widget="ticker" title="Ticker example" tabindex="-1"></iframe></div>
+            <div class="demo"><iframe data-widget="ticker" title="Ticker example" loading="lazy" tabindex="-1"></iframe></div>
             <h3>Ticker</h3>
             <p>Scroll announcements along the bottom of your stream.</p>
           </article>
@@ -55,26 +168,54 @@
       </section>
 
       <section class="mt-20" aria-labelledby="steps">
+        <p class="eyebrow">Three steps</p>
         <h2 id="steps" class="heading">How it works</h2>
         <ol class="grid gap-4 md:grid-cols-3">
           <li class="card">
-            <h3>1. Design</h3>
+            <span class="step" aria-hidden="true">1</span>
+            <h3>Design</h3>
             <p>Pick a widget, then choose a preset or set your own text, fonts and colors.</p>
           </li>
           <li class="card">
-            <h3>2. Copy</h3>
+            <span class="step" aria-hidden="true">2</span>
+            <h3>Copy</h3>
             <p>Click <strong>Copy OBS URL</strong>. Your settings are stored in the link itself.</p>
           </li>
           <li class="card">
-            <h3>3. Add to OBS</h3>
-            <p>Add a <strong>Browser</strong> source, paste the link and set the size shown in the Studio.</p>
+            <span class="step" aria-hidden="true">3</span>
+            <h3>Add to OBS or Streamlabs</h3>
+            <p>Add a <strong>Browser</strong> source in OBS Studio or Streamlabs Desktop, paste the link and set the size shown in the Studio.</p>
           </li>
         </ol>
       </section>
 
+      <section class="mt-20" aria-labelledby="faq">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq" class="heading">Frequently asked questions</h2>
+        <div class="grid gap-3 md:grid-cols-2">
+          <details class="faq" open>
+            <summary>Is VoxelOverlays really free with no watermark or account?</summary>
+            <p>Yes. VoxelOverlays is 100% free and open source with no login, no subscription, and no watermark on your stream.</p>
+          </details>
+          <details class="faq" open>
+            <summary>Does it work with OBS Studio and Streamlabs Desktop?</summary>
+            <p>Yes. Every widget uses a standard Browser Source URL, so it works in OBS Studio, Streamlabs Desktop, SE.Live, Meld Studio, PRISM Live, and XSplit.</p>
+          </details>
+          <details class="faq">
+            <summary>Can goal bars track Twitch, YouTube, and Kick automatically?</summary>
+            <p>Yes. You can run up to two goals at once synced to Twitch followers or subscribers, YouTube subscribers, or Kick subscribers — with live OBS WebSocket updates that never reload your source.</p>
+          </details>
+          <details class="faq">
+            <summary>Where are my overlay settings saved?</summary>
+            <p>Everything is compressed inside the Browser Source URL itself, while your working drafts stay in your browser. You can also export and import designs as JSON files.</p>
+          </details>
+        </div>
+      </section>
+
       <section class="mt-20 text-center" aria-labelledby="maker">
+        <p class="eyebrow">Who made this</p>
         <h2 id="maker" class="heading">Made by trazz</h2>
-        <a class="mx-auto block max-w-[410px]" href="https://discord.com/users/835584835443228702" target="_blank" rel="noopener">
+        <a class="mx-auto block max-w-[410px]" href="https://discord.com/users/835584835443228702" target="_blank" rel="noopener noreferrer">
           <img
             class="aspect-[410/210] w-full"
             src="https://lanyard.cnrad.dev/api/835584835443228702"
@@ -86,14 +227,19 @@
           />
         </a>
         <div class="mt-5 flex flex-wrap justify-center gap-3">
-          <a class="button" href="https://trazz.art/" target="_blank" rel="noopener">trazz.art</a>
-          <a class="button" href="https://discord.gg/XdD2Yz7DE" target="_blank" rel="noopener">Join the Discord</a>
+          <a class="button button-ghost" href="https://trazz.art/" target="_blank" rel="noopener noreferrer">trazz.art</a>
+          <a class="button" href="https://discord.gg/XdD2Yz7DE" target="_blank" rel="noopener noreferrer">Join the Discord</a>
         </div>
       </section>
     </main>
 
-    <footer class="mx-auto mt-20 max-w-5xl border-t border-zinc-800 px-5 py-6 text-sm text-zinc-500">
-      Open source on <a class="link" href="https://github.com/trazhub/stream-overlay-studio">GitHub</a>.
+    <footer class="mx-auto mt-24 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-zinc-800 px-5 py-6 text-sm text-zinc-500">
+      <span>Open source on <a class="link" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>.</span>
+      <nav class="flex flex-wrap items-center gap-4" aria-label="Footer">
+        <a class="link" href="./status.html">API Status</a>
+        <a class="link" href="./privacy.html">Privacy</a>
+        <a class="link" href="./terms.html">Terms &amp; Legal</a>
+      </nav>
     </footer>
     <script type="module" src="/src/home/main.ts"></script>
   </body>

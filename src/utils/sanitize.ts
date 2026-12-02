@@ -1,6 +1,7 @@
 import { defaultConfig } from '../config/defaults';
 import {
   BAR_STYLES,
+  BOX_STYLES,
   FONT_FAMILIES,
   FONT_WEIGHTS,
   PRESET_IDS,
@@ -10,6 +11,7 @@ import {
   SOCIAL_LAYOUTS,
   SOCIAL_PLATFORMS,
   SOCIAL_TRANSITIONS,
+  TEXT_EFFECTS,
   WIDGET_TYPES,
   type CountdownTimer,
   type SocialItem,
@@ -65,6 +67,9 @@ function theme(input: unknown, d: Theme): Theme {
     borderRadius: num(o.borderRadius, d.borderRadius, 0, 60),
     shadow: oneOf(o.shadow, SHADOWS, d.shadow),
     blur: num(o.blur, d.blur, 0, 40),
+    // Links made before these existed get the plain look they had then.
+    boxStyle: oneOf(o.boxStyle, BOX_STYLES, 'flat'),
+    textEffect: oneOf(o.textEffect, TEXT_EFFECTS, 'none'),
   };
 }
 

@@ -11,7 +11,8 @@ export function PresetPicker({ config, onChange }: { config: WidgetConfig; onCha
             key={preset.id}
             type="button"
             aria-pressed={config.theme.preset === preset.id}
-            className="btn justify-start! aria-pressed:border-indigo-400!"
+            title={preset.name}
+            className="btn min-w-0 justify-start! px-2.5! aria-pressed:border-indigo-400!"
             onClick={() =>
               onChange({
                 ...config,
@@ -24,7 +25,7 @@ export function PresetPicker({ config, onChange }: { config: WidgetConfig; onCha
               className="size-4 shrink-0 rounded-full border-2"
               style={{ background: preset.theme.accentColor, borderColor: preset.theme.backgroundColor }}
             />
-            {preset.name}
+            <span className="truncate">{preset.name}</span>
           </button>
         ))}
       </div>

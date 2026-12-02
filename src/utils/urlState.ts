@@ -4,6 +4,8 @@ import { SCHEMA_VERSION, type WidgetConfig } from '../types/widget';
 import { isWidgetConfigShape, sanitizeConfig } from './sanitize';
 
 const MAX_PAYLOAD_LENGTH = 100_000;
+/** Protects against crafted compressed payloads that expand to tens of megabytes. */
+const MAX_DECOMPRESSED_LENGTH = 200_000;
 
 export function encodeConfig(config: WidgetConfig): string {
   return compressToEncodedURIComponent(JSON.stringify(config));
@@ -19,7 +21,9 @@ export function decodeConfig(search: string): WidgetConfig {
     if (version !== null && version !== String(SCHEMA_VERSION)) return fallback;
     if (!data || data.length > MAX_PAYLOAD_LENGTH) return fallback;
 
-    const parsed: unknown = JSON.parse(decompressFromEncodedURIComponent(data) || 'null');
+    const raw = decompressFromEncodedURIComponent(data);
+    if (!raw || raw.length > MAX_DECOMPRESSED_LENGTH) return fallback;
+    const parsed: unknown = JSON.parse(raw);
     return isWidgetConfigShape(parsed) ? sanitizeConfig(parsed) : fallback;
   } catch {
     return fallback;

@@ -71,7 +71,12 @@ function savedState(): StudioState {
       const config = saved.configs?.[type];
       if (config) Object.assign(state.configs, { [type]: sanitizeConfig({ ...config, type }) });
       const size = saved.viewports?.[type];
-      if (size && Number.isFinite(size.width) && Number.isFinite(size.height)) state.viewports[type] = size;
+      if (size && Number.isFinite(size.width) && Number.isFinite(size.height)) {
+        state.viewports[type] = {
+          width: Math.min(4000, Math.max(50, Math.round(size.width))),
+          height: Math.min(4000, Math.max(50, Math.round(size.height))),
+        };
+      }
     }
     if (saved.goal2) state.goal2 = sanitizeConfig({ ...saved.goal2, type: 'goal' }) as GoalConfig;
     if (saved.goalSlot === 1) state.goalSlot = 1;

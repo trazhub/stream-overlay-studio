@@ -1,6 +1,9 @@
 /** Minimal client for the WebSocket server built into OBS (obs-websocket protocol 5). */
 
 async function sha256Base64(text: string): Promise<string> {
+  if (!globalThis.crypto?.subtle) {
+    throw new Error('Web Crypto is unavailable in this browser context. Open the Studio over HTTPS or localhost.');
+  }
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return btoa(String.fromCharCode(...new Uint8Array(hash)));
 }
@@ -24,26 +27,62 @@ interface Handlers {
 const AUTH_FAILED = 4009;
 
 export function connectObs(password: string, { onReady, onError }: Handlers): ObsConnection {
-  const socket = new WebSocket('ws://127.0.0.1:4455');
+  let socket: WebSocket;
+  try {
+    socket = new WebSocket('ws://127.0.0.1:4455');
+  } catch {
+    onError(
+      'Your browser blocked the local connection to OBS. Allow local network access for this site and try again.',
+      false,
+    );
+    return { emit() {}, close() {} };
+  }
+
   let ready = false;
   let closed = false;
   let requests = 0;
-  const send = (op: number, d: object) => socket.send(JSON.stringify({ op, d }));
+  const send = (op: number, d: object) => {
+    if (closed || socket.readyState !== WebSocket.OPEN) return;
+    try {
+      socket.send(JSON.stringify({ op, d }));
+    } catch {
+      // Closing or interrupted socket: onclose handles reporting/retrying.
+    }
+  };
 
   socket.onmessage = async (event) => {
-    const { op, d } = JSON.parse(String(event.data));
-    if (op === 0) {
-      const authentication = d.authentication
-        ? await obsAuth(password, d.authentication.salt, d.authentication.challenge)
-        : undefined;
-      if (!closed) send(1, { rpcVersion: 1, authentication, eventSubscriptions: 0 });
+    let payload: { op?: unknown; d?: Record<string, unknown> };
+    try {
+      payload = JSON.parse(String(event.data)) as { op?: unknown; d?: Record<string, unknown> };
+    } catch {
+      return;
+    }
+    const { op, d } = payload;
+    if (op === 0 && d) {
+      const auth = d.authentication as { salt?: unknown; challenge?: unknown } | undefined;
+      let authentication: string | undefined;
+      if (auth && typeof auth.salt === 'string' && typeof auth.challenge === 'string') {
+        try {
+          authentication = await obsAuth(password, auth.salt, auth.challenge);
+        } catch (error) {
+          closed = true;
+          socket.close();
+          onError(error instanceof Error ? error.message : 'Could not authenticate with OBS.', false);
+          return;
+        }
+      }
+      send(1, { rpcVersion: 1, authentication, eventSubscriptions: 0 });
     } else if (op === 2) {
       ready = true;
       onReady();
-    } else if (op === 7 && !d.requestStatus.result) {
-      onError(`OBS rejected the update: ${d.requestStatus.comment ?? d.requestStatus.code}`, false);
+    } else if (op === 7 && d) {
+      const status = d.requestStatus as { result?: unknown; comment?: unknown; code?: unknown } | undefined;
+      if (status && status.result === false) {
+        onError(`OBS rejected the update: ${String(status.comment ?? status.code ?? 'unknown error')}`, false);
+      }
     }
   };
+
   socket.onclose = (event) => {
     ready = false;
     if (closed) return;

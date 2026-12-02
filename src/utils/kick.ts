@@ -15,19 +15,37 @@ export interface KickCredentials {
 }
 
 let token: { value: string; expiresAt: number } | null = null;
+let pendingToken: Promise<string> | null = null;
 
-async function appToken({ clientId, clientSecret }: KickCredentials, signal: AbortSignal): Promise<string> {
-  if (token && Date.now() < token.expiresAt) return token.value;
+async function requestToken({ clientId, clientSecret }: KickCredentials, signal: AbortSignal): Promise<string> {
   const response = await fetch('https://id.kick.com/oauth/token', {
     method: 'POST',
     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: clientSecret }),
     signal,
   });
-  const body = (await response.json()) as { access_token?: string; expires_in?: number };
-  if (!response.ok || !body.access_token) throw new KickError('Kick did not accept the app credentials.');
-  // Renewed a minute early.
-  token = { value: body.access_token, expiresAt: Date.now() + (Number(body.expires_in ?? 3600) - 60) * 1000 };
+  let body: { access_token?: string; expires_in?: number };
+  try {
+    body = (await response.json()) as { access_token?: string; expires_in?: number };
+  } catch {
+    throw new KickError('Kick did not accept the app credentials.');
+  }
+  if (!response.ok || typeof body.access_token !== 'string' || !body.access_token) {
+    throw new KickError('Kick did not accept the app credentials.');
+  }
+  // Renewed a minute early, with a minimum 30s lifetime to avoid tight loops.
+  const ttlSec = Math.max(30, Number(body.expires_in ?? 3600) - 60);
+  token = { value: body.access_token, expiresAt: Date.now() + ttlSec * 1000 };
   return token.value;
+}
+
+async function appToken(credentials: KickCredentials, signal: AbortSignal): Promise<string> {
+  if (token && Date.now() < token.expiresAt) return token.value;
+  if (!pendingToken) {
+    pendingToken = requestToken(credentials, signal).finally(() => {
+      pendingToken = null;
+    });
+  }
+  return pendingToken;
 }
 
 export async function fetchKickCount(credentials: KickCredentials, slug: string, signal: AbortSignal): Promise<number> {
@@ -42,9 +60,17 @@ export async function fetchKickCount(credentials: KickCredentials, slug: string,
     response = await ask();
   }
   if (!response.ok) throw new KickError(`Kick refused the request (${response.status}).`);
-  const body = (await response.json()) as { data?: { active_subscribers_count?: unknown }[] };
+  let body: { data?: { active_subscribers_count?: unknown }[] };
+  try {
+    body = (await response.json()) as { data?: { active_subscribers_count?: unknown }[] };
+  } catch {
+    throw new KickError('Kick sent an unexpected response.');
+  }
   const channel = body.data?.[0];
   if (!channel) throw new KickError('No Kick channel found with that name.');
-  if (typeof channel.active_subscribers_count !== 'number') throw new KickError('Kick sent no subscriber count.');
-  return channel.active_subscribers_count;
+  const count = channel.active_subscribers_count;
+  if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) {
+    throw new KickError('Kick sent no subscriber count.');
+  }
+  return Math.floor(count);
 }

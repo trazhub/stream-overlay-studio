@@ -5,7 +5,12 @@ import { sanitizeConfig } from './sanitize';
 /** Name of the window event that OBS raises inside every Browser Source. */
 export const LIVE_EVENT = 'overlay-studio:goal';
 
-export const newLiveId = () => Math.random().toString(36).slice(2, 10);
+export function newLiveId(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID().replaceAll('-', '').slice(0, 12);
+  }
+  return Math.random().toString(36).slice(2, 10);
+}
 
 const storageKey = (liveId: string) => `overlay-studio:live:${liveId}`;
 
@@ -23,8 +28,9 @@ export function readLiveEvent(detail: unknown, liveId: string): GoalConfig | nul
 
 /** Remembers the last pushed goal, tied to the URL it was received on. */
 export function saveLive(config: GoalConfig, search: string): void {
+  if (!config.liveId) return;
   try {
-    localStorage.setItem(storageKey(config.liveId!), JSON.stringify({ search, config }));
+    localStorage.setItem(storageKey(config.liveId), JSON.stringify({ search, config }));
   } catch {
     // Storage blocked: a reload falls back to the URL until the Studio sends again.
   }

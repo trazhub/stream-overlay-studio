@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Privacy Policy for VoxelOverlays: what data stays in your browser and how external APIs are used." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="canonical" href="https://studio.voxelport.in/privacy.html" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <title>Privacy Policy — VoxelOverlays</title>
+    <link rel="stylesheet" href="/src/home/home.css" />
+  </head>
+  <body>
+    <div class="glow" aria-hidden="true"></div>
+    <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+      <a href="./" class="flex items-center gap-2.5 text-sm font-bold tracking-tight text-zinc-100">
+        <img class="logo" src="./logo.svg" width="28" height="28" alt="" aria-hidden="true" />
+        <span>Voxel<span class="gradient-text">Overlays</span></span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm">
+        <a class="link" href="./status.html">Status</a>
+        <a class="link" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="button" href="./studio.html">Open Studio</a>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-5 pt-10 pb-6">
+      <p class="eyebrow">Legal</p>
+      <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">Privacy Policy</h1>
+      <p class="mt-3 text-sm text-zinc-400">Last updated: December 3, 2026</p>
+
+      <div class="prose mt-8 space-y-6">
+        <section class="card">
+          <h2>Summary</h2>
+          <p>
+            VoxelOverlays has <strong>no user accounts, no analytics, no advertising trackers, and no tracking cookies</strong>.
+            Your overlay designs stay in your browser and inside the OBS URL you copy.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>Data stored in your browser</h2>
+          <p>
+            The Studio uses your browser's local storage and session storage strictly to keep the app working:
+          </p>
+          <ul>
+            <li><strong>Overlay drafts:</strong> your widget settings and custom preview sizes.</li>
+            <li><strong>OBS WebSocket password (optional):</strong> saved locally if you connect live updates so you do not have to re-enter it each session. Clicking <strong>Disconnect</strong> deletes it immediately.</li>
+            <li><strong>Twitch access token (optional):</strong> stored only in your browser when you sign in with Twitch. Clicking <strong>Disconnect Twitch</strong> revokes and deletes it.</li>
+            <li><strong>YouTube / Kick handle (optional):</strong> saved locally while automatic counting is turned on. Clicking <strong>Stop</strong> deletes it.</li>
+          </ul>
+          <p>You can remove all stored data at any time by clearing site data for this domain in your browser settings.</p>
+        </section>
+
+        <section class="card">
+          <h2>Overlay URLs</h2>
+          <p>
+            When you click <strong>Copy OBS URL</strong>, your overlay settings (text, colors, handles, font choices) are compressed directly into the link's query string.
+            Anyone who has that link can read the settings inside it. Never place passwords, private keys, or personal information inside an overlay.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>Third-party APIs and services</h2>
+          <p>Depending on which features you turn on, your browser or our relay contacts the following services:</p>
+          <ul>
+            <li>
+              <strong>YouTube Data API v3 (via our relay):</strong> When you enable YouTube counting, your public channel handle or ID is sent to our Cloudflare Worker relay, which queries YouTube for your public subscriber count. Counts are cached in memory for up to 4 minutes and are not saved to a database. Use of YouTube features is subject to the
+              <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>
+              and the
+              <a class="link" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>.
+            </li>
+            <li>
+              <strong>Kick Public API (via our relay):</strong> When you enable Kick counting, your public Kick channel name is sent to our relay to fetch your public active subscriber count, cached in memory for up to 4 minutes.
+            </li>
+            <li>
+              <strong>Twitch API:</strong> Connecting Twitch uses Twitch's client-side OAuth flow directly from your browser to <code>id.twitch.tv</code> and <code>api.twitch.tv</code>. Your Twitch access token is never sent to our servers. Follower goals request no extra scopes; subscriber goals request only <code>channel:read:subscriptions</code>. You can revoke access anytime in your
+              <a class="link" href="https://www.twitch.tv/settings/connections" target="_blank" rel="noopener noreferrer">Twitch Connections settings</a>.
+            </li>
+            <li>
+              <strong>Google Fonts:</strong> Widgets load your chosen font directly from <code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code> with no referrer header.
+            </li>
+            <li>
+              <strong>OBS Studio (local):</strong> Live goal updates connect directly to <code>ws://127.0.0.1:4455</code> on your own computer. Neither your OBS password nor your updates leave your machine.
+            </li>
+            <li>
+              <strong>Discord presence card (home page):</strong> The home page displays the creator's public Discord status badge via <code>lanyard.cnrad.dev</code> with <code>no-referrer</code>.
+            </li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Hosting and security logs</h2>
+          <p>
+            The website is hosted on <a class="link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Pages</a>,
+            and the optional YouTube/Kick relay runs on <a class="link" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Workers</a>.
+            Those providers may process standard connection metadata (such as your IP address) to deliver the site and prevent abuse. Our relay uses your IP address temporarily in memory solely for per-minute rate limiting.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>Contact</h2>
+          <p>
+            Questions or privacy requests? Open an issue on
+            <a class="link" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>,
+            reach out on <a class="link" href="https://discord.gg/XdD2Yz7DE" target="_blank" rel="noopener noreferrer">Discord</a>,
+            or visit <a class="link" href="https://trazz.art/" target="_blank" rel="noopener noreferrer">trazz.art</a>.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="mx-auto mt-20 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-zinc-800 px-5 py-6 text-sm text-zinc-500">
+      <span>Open source on <a class="link" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>.</span>
+      <nav class="flex flex-wrap items-center gap-4" aria-label="Footer">
+        <a class="link" href="./status.html">API Status</a>
+        <a class="link" href="./privacy.html" aria-current="page">Privacy</a>
+        <a class="link" href="./terms.html">Terms &amp; Legal</a>
+      </nav>
+    </footer>
+  </body>
+</html>
