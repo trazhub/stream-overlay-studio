@@ -20,7 +20,7 @@ VoxelOverlays lets streamers design animated browser-source overlays directly in
 
 ## Styling & Customization
 
-- 12 built-in presets: Minimal Dark, Neon Cyber, Glassmorphism, Brutalist, Cozy Pastel, Arcade (pixel), Synthwave, Esports (slanted), Neon Sign, Sticker, Hazard, and Holo (animated holographic).
+- 20 built-in presets: Minimal Dark, Neon Cyber, Glassmorphism, Brutalist, Cozy Pastel, Arcade (pixel), Synthwave, Esports (slanted), Neon Sign, Sticker, Hazard, Holo (animated holographic), On Air, Newsroom, Terminal, Clean Light, Black Gold, Ocean, Inferno, Comic.
 - Full control over Google Fonts, colors, gradients, borders, corner radius, shadows, box styles, and text effects (gradient, glow, 3D).
 - JSON export and import for sharing or backing up widget configs.
 

@@ -16,6 +16,14 @@ export const PRESET_IDS = [
   'sticker',
   'hazard',
   'holo',
+  'on-air',
+  'newsroom',
+  'terminal',
+  'clean-light',
+  'black-gold',
+  'ocean',
+  'inferno',
+  'comic',
 ] as const;
 export type PresetId = (typeof PRESET_IDS)[number];
 
