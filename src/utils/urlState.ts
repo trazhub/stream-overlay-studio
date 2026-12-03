@@ -3,8 +3,11 @@ import { defaultConfig } from '../config/defaults';
 import { SCHEMA_VERSION, type WidgetConfig } from '../types/widget';
 import { isWidgetConfigShape, sanitizeConfig } from './sanitize';
 
-const MAX_PAYLOAD_LENGTH = 100_000;
-/** Protects against crafted compressed payloads that expand to tens of megabytes. */
+/**
+ * Decompression runs before its result can be measured, and its worst case grows with the square of
+ * the input, so the input limit is what protects memory. The largest real config is well under it.
+ */
+const MAX_PAYLOAD_LENGTH = 40_000;
 const MAX_DECOMPRESSED_LENGTH = 200_000;
 
 export function encodeConfig(config: WidgetConfig): string {

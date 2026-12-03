@@ -12,7 +12,7 @@ export function PresetPicker({ config, onChange }: { config: WidgetConfig; onCha
             type="button"
             aria-pressed={config.theme.preset === preset.id}
             title={preset.name}
-            className="btn min-w-0 justify-start! px-2.5! aria-pressed:border-indigo-400!"
+            className="btn min-w-0 justify-start! gap-1.5! px-2! text-xs! aria-pressed:border-indigo-400!"
             onClick={() =>
               onChange({
                 ...config,

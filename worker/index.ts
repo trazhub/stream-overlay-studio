@@ -11,15 +11,25 @@ export interface Env {
 
 const CACHE_MS = 4 * 60_000;
 const MAX_CACHED = 1000;
+/** Failures such as a mistyped handle are remembered too, or each repeat would spend quota. */
+const ERROR_CACHE_MS = 60_000;
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMIT = 30;
 const MAX_RATE_ENTRIES = 2000;
+const DAY_MS = 24 * 60 * 60_000;
+/**
+ * New YouTube lookups one address may cause per day; each costs one of 10,000 quota units.
+ * A Studio left open all day needs under 300.
+ */
+const DAILY_LOOKUPS = 500;
 
 /** Best effort only: Cloudflare may run several copies of the relay, each with its own memory. */
-const cache = new Map<string, { count: number; at: number }>();
+const cache = new Map<string, ({ count: number } | { error: string }) & { at: number }>();
 /** Coalesces concurrent lookups for the same channel so a burst spends one upstream call. */
 const inFlight = new Map<string, Promise<number>>();
-const rateWindows = new Map<string, { count: number; resetAt: number }>();
+type Windows = Map<string, { count: number; resetAt: number }>;
+const rateWindows: Windows = new Map();
+const dailyLookups: Windows = new Map();
 
 const isLocal = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 
@@ -33,45 +43,60 @@ function isOriginAllowed(origin: string, allowedList: string | undefined): boole
   return allowed.includes(origin);
 }
 
-/** Simple per-IP fixed-window limiter to protect daily API quota from scripted floods. */
-function checkRateLimit(request: Request): number | null {
-  const ip = request.headers.get('CF-Connecting-IP')?.trim();
-  if (!ip) return null;
+/** One IPv6 user usually holds a whole /64, so those addresses share a limit. */
+function rateKey(ip: string): string {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head = '', tail] = ip.toLowerCase().split('::');
+  const groups = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const end = tail ? tail.split(':') : [];
+    while (groups.length + end.length < 8) groups.push('0');
+    groups.push(...end);
+  }
+  return groups.slice(0, 4).join(':');
+}
+
+/** Simple per-IP fixed-window limiter. Returns the seconds to wait once the limit is reached. */
+function checkLimit(request: Request, windows: Windows, limit: number, windowMs: number): number | null {
+  const address = request.headers.get('CF-Connecting-IP')?.trim();
+  if (!address) return null;
+  const ip = rateKey(address);
   const now = Date.now();
-  const entry = rateWindows.get(ip);
+  const entry = windows.get(ip);
   if (!entry || now >= entry.resetAt) {
-    if (rateWindows.size >= MAX_RATE_ENTRIES) {
-      const oldest = rateWindows.keys().next().value;
-      if (oldest !== undefined) rateWindows.delete(oldest);
+    if (windows.size >= MAX_RATE_ENTRIES) {
+      const oldest = windows.keys().next().value;
+      if (oldest !== undefined) windows.delete(oldest);
     }
-    rateWindows.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    windows.set(ip, { count: 1, resetAt: now + windowMs });
     return null;
   }
-  if (entry.count >= RATE_LIMIT) {
+  if (entry.count >= limit) {
     return Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
   }
   entry.count += 1;
   return null;
 }
 
-function setCached(key: string, count: number): void {
+function setCached(key: string, result: { count: number } | { error: string }): void {
   if (cache.has(key)) cache.delete(key);
   else if (cache.size >= MAX_CACHED) {
     // Evict the oldest entry instead of wiping the whole cache.
     const oldest = cache.keys().next().value;
     if (oldest !== undefined) cache.delete(oldest);
   }
-  cache.set(key, { count, at: Date.now() });
+  cache.set(key, { ...result, at: Date.now() });
 }
 
 export function __resetWorkerStateForTests(): void {
   cache.clear();
   inFlight.clear();
   rateWindows.clear();
+  dailyLookups.clear();
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: { waitUntil(promise: Promise<unknown>): void }): Promise<Response> {
     const origin = request.headers.get('Origin')?.trim() ?? '';
     // Stops other websites using the quota. It cannot stop scripts that fake the header.
     if (!isOriginAllowed(origin, env.ALLOWED_ORIGIN)) {
@@ -110,7 +135,7 @@ export default {
 
     if (request.method !== 'GET') return reply({ error: 'Only GET is supported.' }, 405, { Allow: 'GET, OPTIONS' });
 
-    const retryAfter = checkRateLimit(request);
+    const retryAfter = checkLimit(request, rateWindows, RATE_LIMIT, RATE_WINDOW_MS);
     if (retryAfter !== null) {
       return reply({ error: 'Too many requests. Try again in a moment.' }, 429, { 'Retry-After': String(retryAfter) });
     }
@@ -157,23 +182,36 @@ export default {
     }
 
     const cached = cache.get(key);
-    if (cached && Date.now() - cached.at < CACHE_MS) return reply({ count: cached.count });
+    if (cached) {
+      const age = Date.now() - cached.at;
+      if ('count' in cached) {
+        if (age < CACHE_MS) return reply({ count: cached.count });
+      } else if (age < ERROR_CACHE_MS) return reply({ error: cached.error }, 502);
+    }
 
     try {
       let pending = inFlight.get(key);
       if (!pending) {
+        // Only lookups that reach YouTube count: cached and shared answers cost nothing.
+        const wait = platform === 'youtube' ? checkLimit(request, dailyLookups, DAILY_LOOKUPS, DAY_MS) : null;
+        if (wait !== null) {
+          return reply({ error: 'Daily lookup limit reached for your network.' }, 429, { 'Retry-After': String(wait) });
+        }
         pending = lookUp(AbortSignal.timeout(8000)).finally(() => {
           inFlight.delete(key);
         });
         inFlight.set(key, pending);
+        // Others may be waiting on this lookup, so it must finish even if its first caller leaves.
+        ctx?.waitUntil(pending.catch(() => {}));
       }
       const count = await pending;
-      setCached(key, count);
+      setCached(key, { count });
       return reply({ count });
     } catch (error) {
       // Only our own messages are passed on, so nothing about the key can leak.
       const known = error instanceof YouTubeError || error instanceof KickError;
       const message = known ? error.message : 'Could not reach the platform.';
+      if (known) setCached(key, { error: message });
       return reply({ error: message }, 502);
     }
   },

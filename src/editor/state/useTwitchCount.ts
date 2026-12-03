@@ -113,20 +113,21 @@ export function useTwitchCount(): TwitchCount {
     let validatedAt = 0;
     const check = async () => {
       try {
-        const signal = requestSignal(abort.signal);
         if (!user || Date.now() - validatedAt >= VALIDATE_MS) {
-          user = await validateToken(token, signal);
+          user = await validateToken(token, requestSignal(abort.signal));
           validatedAt = Date.now();
         }
-        const count = await fetchFollowerTotal(TWITCH_CLIENT_ID, token, user.user_id, signal);
+        const count = await fetchFollowerTotal(TWITCH_CLIENT_ID, token, user.user_id, requestSignal(abort.signal));
         const canReadSubscribers = user.scopes?.includes(SUBSCRIBER_SCOPE) ?? false;
         let subscribers: number | null = null;
         let subscriberError = '';
         if (canReadSubscribers) {
           try {
-            subscribers = await fetchSubscriberTotal(TWITCH_CLIENT_ID, token, user.user_id, signal);
+            subscribers = await fetchSubscriberTotal(TWITCH_CLIENT_ID, token, user.user_id, requestSignal(abort.signal));
           } catch (error) {
             if (error instanceof TwitchAuthError) throw error;
+            // A timeout (DOMException) or dropped network (TypeError) says nothing about the channel.
+            if (error instanceof DOMException || error instanceof TypeError) throw error;
             // Followers still work, for example on a channel that cannot have subscribers.
             subscriberError = 'Twitch did not give a subscriber count. Subscriptions need Affiliate or Partner.';
           }

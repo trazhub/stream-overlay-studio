@@ -63,7 +63,9 @@ export function CountdownWidget({ config }: { config: CountdownConfig }) {
 
   return (
     <FitBox>
-      <Surface className={`countdown ${ring ? 'countdown-ring' : ''}`}>
+      <Surface
+        className={`countdown ${ring ? 'countdown-ring' : ''} ${config.typography.fontFamily === 'Press Start 2P' ? 'is-wide-font' : ''}`}
+      >
         {ring && (
           <svg className="ring" viewBox="0 0 100 100" aria-hidden="true">
             <circle className="ring-track" cx="50" cy="50" r={RADIUS} />

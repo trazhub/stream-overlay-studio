@@ -120,3 +120,7 @@ The workflow in `.github/workflows/deploy.yml` tests, builds and publishes the s
 3. Run the **Deploy to GitHub Pages** workflow from the **Actions** tab, or push again.
 
 The build uses relative paths, so `dist/` also works on other static hosts.
+
+## License
+
+[MIT](LICENSE)

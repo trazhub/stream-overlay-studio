@@ -1,6 +1,7 @@
 import { compressToEncodedURIComponent } from 'lz-string';
 import { describe, expect, it } from 'vitest';
 import { defaultConfig } from '../config/defaults';
+import { LIMITS, sanitizeConfig } from './sanitize';
 import { WIDGET_TYPES, type WidgetConfig } from '../types/widget';
 import { buildWidgetUrl, decodeConfig, encodeConfig } from './urlState';
 
@@ -76,6 +77,18 @@ describe('urlState', () => {
     const validStyle = decodeConfig(search({ v: 1, type: 'goal', theme: { boxStyle: 'holo', textEffect: '3d' } }));
     expect(validStyle.theme.boxStyle).toBe('holo');
     expect(validStyle.theme.textEffect).toBe('3d');
+  });
+
+  it('still reads the largest ticker the Studio can produce', () => {
+    // Hard-to-compress text: every message full of different CJK characters.
+    let seed = 1;
+    const char = () => String.fromCharCode(0x4e00 + ((seed = (seed * 48271) % 2147483647) % 20000));
+    const largest = sanitizeConfig({
+      v: 1,
+      type: 'ticker',
+      messages: Array.from({ length: LIMITS.messages }, () => Array.from({ length: LIMITS.longText }, char).join('')),
+    });
+    expect(decodeConfig(`?v=1&d=${encodeConfig(largest)}`)).toEqual(largest);
   });
 
   it('rejects oversized decompressed payloads', () => {

@@ -99,6 +99,40 @@ describe('YouTube relay', () => {
     expect(badPlatform.status).toBe(400);
   });
 
+  it('remembers a failed lookup, so repeating it spends no quota', async () => {
+    const mock = youtube({ items: [] });
+    const first = await ask('@nobody');
+    const second = await ask('@nobody');
+    expect([first.status, second.status]).toEqual([502, 502]);
+    expect(await second.json()).toEqual(await first.json());
+    expect(mock).toHaveBeenCalledTimes(1);
+  });
+
+  it('shares one rate limit across an IPv6 /64', async () => {
+    youtube({ items: [{ statistics: { subscriberCount: '1' } }] });
+    const from = (ip: string) => ask('@six', env.ALLOWED_ORIGIN, env, { 'CF-Connecting-IP': ip });
+    for (let i = 1; i <= 30; i++) expect((await from(`2001:db8:1:2::${i.toString(16)}`)).status).toBe(200);
+    expect((await from('2001:db8:1:2:ffff::1')).status).toBe(429);
+    expect((await from('2001:db8:1:3::1')).status).toBe(200);
+  });
+
+  it('caps how many YouTube lookups one address can cause in a day', async () => {
+    vi.useFakeTimers();
+    const mock = youtube({ items: [{ statistics: { subscriberCount: '5' } }] });
+    const from = (channel: string) => ask(channel, env.ALLOWED_ORIGIN, env, { 'CF-Connecting-IP': '203.0.113.20' });
+    for (let i = 0; i < 500; i++) {
+      // Stay under the per-minute limit.
+      if (i % 30 === 0) vi.advanceTimersByTime(61_000);
+      expect((await from(`@channel${i}`)).status).toBe(200);
+    }
+    vi.advanceTimersByTime(61_000);
+    expect((await from('@onemore')).status).toBe(429);
+    expect(mock).toHaveBeenCalledTimes(500);
+    // An answer already cached costs no quota, so it is still served.
+    expect((await from('@channel499')).status).toBe(200);
+    vi.useRealTimers();
+  });
+
   it('rate-limits repeated requests from the same IP', async () => {
     youtube({ items: [{ statistics: { subscriberCount: '100' } }] });
     for (let i = 0; i < 30; i++) {

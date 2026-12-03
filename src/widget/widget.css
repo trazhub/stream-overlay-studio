@@ -305,6 +305,19 @@ body {
   max-width: 7.5em;
 }
 
+/* Press Start 2P is much wider than the other fonts, so its digits would cross the ring. */
+.countdown-ring.is-wide-font .countdown-time {
+  font-size: 1.75em;
+}
+
+.countdown-ring.is-wide-font .countdown-time.is-long {
+  font-size: 1.15em;
+}
+
+.countdown-ring.is-wide-font .countdown-time.has-days {
+  font-size: 0.9em;
+}
+
 /* Social */
 .social-motion {
   animation-fill-mode: both;
