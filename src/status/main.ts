@@ -131,17 +131,17 @@ function render(): void {
   listEl.replaceChildren(
     ...services.map((svc) => {
       const card = document.createElement('article');
-      card.className = 'card flex flex-col justify-between gap-3';
+      card.className = 'cell flex flex-col justify-between gap-3';
 
       const top = document.createElement('div');
       top.className = 'flex items-start justify-between gap-3';
 
       const left = document.createElement('div');
       const h3 = document.createElement('h3');
-      h3.className = 'text-base font-semibold text-zinc-100';
+      h3.className = 'text-base font-semibold text-neutral-100';
       h3.textContent = svc.name;
       const role = document.createElement('p');
-      role.className = 'mt-0.5 text-xs text-zinc-400';
+      role.className = 'mt-0.5 text-xs text-neutral-400';
       role.textContent = svc.role;
       left.append(h3, role);
 
@@ -159,11 +159,11 @@ function render(): void {
       top.append(left, badge);
 
       const detail = document.createElement('p');
-      detail.className = 'text-sm text-zinc-300';
+      detail.className = 'text-sm text-neutral-300';
       detail.textContent = svc.detail;
 
       const meta = document.createElement('div');
-      meta.className = 'flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-2.5 text-xs text-zinc-500';
+      meta.className = 'flex flex-wrap items-center justify-between gap-2 border-t border-neutral-800/80 pt-2.5 text-xs text-neutral-500';
       const ep = document.createElement('span');
       ep.className = 'truncate font-mono';
       ep.textContent = svc.endpoint;
@@ -179,7 +179,7 @@ function render(): void {
         meta.append(testBtn);
       } else if (svc.latencyMs !== undefined) {
         const ms = document.createElement('span');
-        ms.className = 'font-mono text-zinc-400';
+        ms.className = 'font-mono text-neutral-400';
         ms.textContent = `${svc.latencyMs} ms`;
         meta.append(ms);
       }

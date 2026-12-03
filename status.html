@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Live API status for VoxelOverlays: Cloudflare relay, YouTube Data API, Kick API, Twitch API, Google Fonts, and local OBS WebSocket." />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#171717" />
     <meta name="referrer" content="no-referrer" />
     <link rel="canonical" href="https://studio.voxelport.in/status.html" />
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
@@ -13,23 +13,23 @@
     <link rel="stylesheet" href="/src/home/home.css" />
   </head>
   <body>
-    <div class="glow" aria-hidden="true"></div>
-    <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-      <a href="./" class="flex items-center gap-2.5 text-sm font-bold tracking-tight text-zinc-100">
-        <img class="logo" src="./logo.svg" width="28" height="28" alt="" aria-hidden="true" />
-        <span>Voxel<span class="gradient-text">Overlays</span></span>
-      </a>
-      <nav class="flex items-center gap-4 text-sm">
-        <a class="link" href="./status.html" aria-current="page">Status</a>
-        <a class="link max-sm:hidden" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="button" href="./studio.html">Open Studio</a>
-      </nav>
+    <header class="bar">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+        <a href="./" class="wordmark flex items-center gap-2.5">
+          <img class="logo" src="./logo.svg" width="24" height="24" alt="" aria-hidden="true" />
+          <span>VoxelOverlays</span>
+        </a>
+        <nav class="flex items-center gap-4 text-sm">
+          <a class="link" href="./status.html" aria-current="page">Status</a>
+          <a class="link max-sm:hidden" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="button" href="./studio.html">Open Studio</a>
+        </nav>
+      </div>
     </header>
 
     <main class="mx-auto max-w-4xl px-5 pt-10 pb-6">
-      <p class="eyebrow">Live Diagnostics</p>
-      <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">API &amp; Service Status</h1>
-      <p class="mt-3 max-w-2xl text-sm text-zinc-400">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">API &amp; Service Status</h1>
+      <p class="mt-3 max-w-2xl text-sm text-neutral-400">
         Live reachability checks run directly from your browser against every API used by VoxelOverlays.
       </p>
 
@@ -37,8 +37,8 @@
         <div class="flex items-center gap-3">
           <span id="overall-dot" class="status-dot" data-state="checking" aria-hidden="true"></span>
           <div>
-            <h2 id="overall-title" class="text-base font-bold text-zinc-100">Checking services…</h2>
-            <p id="overall-sub" class="text-xs text-zinc-400">Running live probes from your browser.</p>
+            <h2 id="overall-title" class="text-base font-bold text-neutral-100">Checking services…</h2>
+            <p id="overall-sub" class="text-xs text-neutral-400">Running live probes from your browser.</p>
           </div>
         </div>
         <button id="refresh-btn" type="button" class="button button-ghost">Refresh checks</button>
@@ -46,26 +46,25 @@
 
       <section class="mt-8" aria-labelledby="services-heading">
         <h2 id="services-heading" class="sr-only">Service checks</h2>
-        <div id="service-list" class="grid gap-4 md:grid-cols-2"></div>
+        <div id="service-list" class="multiview md:grid-cols-2"></div>
       </section>
 
       <section class="mt-12" aria-labelledby="upstream-heading">
-        <p class="eyebrow">External Dashboards</p>
         <h2 id="upstream-heading" class="heading">Upstream provider status</h2>
-        <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
-          <a class="card block" href="https://www.cloudflarestatus.com/" target="_blank" rel="noopener noreferrer">
+        <div class="multiview sm:grid-cols-2 md:grid-cols-4">
+          <a class="cell block hover:bg-neutral-800!" href="https://www.cloudflarestatus.com/" target="_blank" rel="noopener noreferrer">
             <h3 class="text-sm">Cloudflare</h3>
             <p>Relay hosting &amp; edge</p>
           </a>
-          <a class="card block" href="https://status.twitch.com/" target="_blank" rel="noopener noreferrer">
+          <a class="cell block hover:bg-neutral-800!" href="https://status.twitch.com/" target="_blank" rel="noopener noreferrer">
             <h3 class="text-sm">Twitch</h3>
             <p>OAuth &amp; Helix API</p>
           </a>
-          <a class="card block" href="https://status.cloud.google.com/" target="_blank" rel="noopener noreferrer">
+          <a class="cell block hover:bg-neutral-800!" href="https://status.cloud.google.com/" target="_blank" rel="noopener noreferrer">
             <h3 class="text-sm">Google Cloud</h3>
             <p>YouTube Data API v3</p>
           </a>
-          <a class="card block" href="https://www.githubstatus.com/" target="_blank" rel="noopener noreferrer">
+          <a class="cell block hover:bg-neutral-800!" href="https://www.githubstatus.com/" target="_blank" rel="noopener noreferrer">
             <h3 class="text-sm">GitHub</h3>
             <p>Pages hosting</p>
           </a>
@@ -73,7 +72,7 @@
       </section>
     </main>
 
-    <footer class="mx-auto mt-20 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-zinc-800 px-5 py-6 text-sm text-zinc-500">
+    <footer class="mx-auto mt-20 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-neutral-800 px-5 py-6 text-sm text-neutral-500">
       <span>Open source on <a class="link" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>.</span>
       <nav class="flex flex-wrap items-center gap-4" aria-label="Footer">
         <a class="link" href="./status.html" aria-current="page">API Status</a>

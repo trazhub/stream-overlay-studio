@@ -26,10 +26,10 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.hasError) return this.props.children;
     if (this.props.silent) return null;
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-6 text-zinc-200">
-        <div className="max-w-md space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-6 text-center">
+      <div className="flex min-h-screen items-center justify-center bg-neutral-950 p-6 text-neutral-200">
+        <div className="max-w-md space-y-4 rounded-xl border border-neutral-800 bg-neutral-900 p-6 text-center">
           <h1 className="text-lg font-bold">Something went wrong</h1>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-neutral-400">
             The Studio hit an unexpected error. Reload the page, or reset saved drafts if it keeps happening.
           </p>
           <div className="flex flex-wrap justify-center gap-2">

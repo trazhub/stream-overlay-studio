@@ -23,13 +23,13 @@ export function RelayPanel({ platform, relay }: { platform: RelayPlatform; relay
 
   return (
     <form
-      className="space-y-2 border-b border-zinc-800 p-4"
+      className="space-y-2 border-b border-neutral-800 p-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (channel.trim()) relay.start({ channel: channel.trim() });
       }}
     >
-      <h2 className="text-xs font-medium text-zinc-400">{text.heading}</h2>
+      <h2 className="label-caps text-neutral-400">{text.heading}</h2>
       {settings ? (
         <button type="button" className="btn w-full" onClick={relay.stop}>
           Stop
@@ -48,7 +48,7 @@ export function RelayPanel({ platform, relay }: { platform: RelayPlatform; relay
           </button>
         </div>
       )}
-      <p role="status" className={`text-xs ${error ? 'text-amber-400' : 'text-zinc-500'}`}>
+      <p role="status" className={`text-xs ${error ? 'text-amber-400' : 'text-neutral-500'}`}>
         {!settings && text.hint}
         {settings && error}
         {settings && !error && count === null && 'Checking…'}

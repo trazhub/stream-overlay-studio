@@ -21,14 +21,14 @@ export function GoalPicker({ slot, source, onSlot, onSource, kind, onKind }: Goa
   if (RELAY_URL) sources.push('youtube', 'kick');
 
   return (
-    <div className="space-y-3 border-b border-zinc-800 p-4">
+    <div className="space-y-3 border-b border-neutral-800 p-4">
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Which goal">
         {([0, 1] as const).map((n) => (
           <button
             key={n}
             type="button"
             aria-pressed={slot === n}
-            className="btn aria-pressed:border-indigo-400! aria-pressed:bg-indigo-500/20"
+            className="btn aria-pressed:border-tally! aria-pressed:bg-tally/20"
             onClick={() => onSlot(n)}
           >
             Goal {n + 1}
@@ -44,7 +44,7 @@ export function GoalPicker({ slot, source, onSlot, onSource, kind, onKind }: Goa
         onChange={onSource}
       />
       {kind === 'followers' && (
-        <p className="text-xs text-zinc-500">YouTube and Kick can only count subscribers.</p>
+        <p className="text-xs text-neutral-500">YouTube and Kick can only count subscribers.</p>
       )}
     </div>
   );

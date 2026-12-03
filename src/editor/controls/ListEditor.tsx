@@ -20,7 +20,7 @@ export function ListEditor<T>({ items, max, addLabel, createItem, onChange, rend
   return (
     <div className="space-y-2">
       {items.map((item, i) => (
-        <div key={i} className="space-y-1.5 rounded-md border border-zinc-800 p-2">
+        <div key={i} className="space-y-1.5 rounded-md border border-neutral-800 p-2">
           {renderItem(item, (updated) => onChange(items.map((x, j) => (j === i ? updated : x))), i)}
           <div className="flex justify-end gap-1">
             <button type="button" className="btn px-2!" aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}>

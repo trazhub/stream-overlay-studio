@@ -1,0 +1,15 @@
+/* The look shared by the site and the Studio: a broadcast control room. */
+@theme {
+  /* Panels and controls are square, like hardware. */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+
+  /* The one accent: the red of an "on air" lamp. */
+  --color-tally: #d9291f;
+  --color-tally-hover: #ee3b31;
+  --color-tally-light: #ff6a60;
+}

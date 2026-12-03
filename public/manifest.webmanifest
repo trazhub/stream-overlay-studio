@@ -4,8 +4,8 @@
   "description": "Free animated stream overlays for OBS Studio and Streamlabs Desktop. Countdown, social rotator, live goal bars, and ticker widgets with no account.",
   "start_url": "./studio.html",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#171717",
+  "theme_color": "#171717",
   "icons": [
     {
       "src": "./logo.svg",

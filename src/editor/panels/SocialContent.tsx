@@ -18,7 +18,7 @@ export function SocialContent({ config, onChange }: PanelProps<'social'>) {
         renderItem={(item, update, i) => (
           <>
             <div className="flex items-end gap-2">
-              <span className="pb-2 text-zinc-400">
+              <span className="pb-2 text-neutral-400">
                 <PlatformIcon platform={item.platform} />
               </span>
               <div className="flex-1">

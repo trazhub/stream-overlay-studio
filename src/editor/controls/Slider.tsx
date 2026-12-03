@@ -15,7 +15,7 @@ export function Slider({ label, value, min, max, step = 1, unit = '', onChange }
     <Field label={`${label}: ${value}${unit}`}>
       <input
         type="range"
-        className="w-full accent-indigo-400"
+        className="w-full accent-tally"
         value={value}
         min={min}
         max={max}

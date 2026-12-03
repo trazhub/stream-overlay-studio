@@ -3,8 +3,8 @@ import type { WidgetConfig } from '../../types/widget';
 
 export function PresetPicker({ config, onChange }: { config: WidgetConfig; onChange: (c: WidgetConfig) => void }) {
   return (
-    <div className="border-b border-zinc-800 p-4">
-      <h2 className="mb-2 text-xs font-medium text-zinc-400">Presets</h2>
+    <div className="border-b border-neutral-800 p-4">
+      <h2 className="mb-2 label-caps text-neutral-400">Presets</h2>
       <div className="grid grid-cols-2 gap-2">
         {PRESETS.map((preset) => (
           <button
@@ -12,7 +12,7 @@ export function PresetPicker({ config, onChange }: { config: WidgetConfig; onCha
             type="button"
             aria-pressed={config.theme.preset === preset.id}
             title={preset.name}
-            className="btn min-w-0 justify-start! gap-1.5! px-2! text-xs! aria-pressed:border-indigo-400!"
+            className="btn min-w-0 justify-start! gap-1.5! px-2! text-xs! aria-pressed:border-tally!"
             onClick={() =>
               onChange({
                 ...config,

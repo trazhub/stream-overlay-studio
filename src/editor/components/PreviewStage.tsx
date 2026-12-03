@@ -8,8 +8,8 @@ import { DraftInput } from '../controls/DraftInput';
 
 const BACKGROUNDS = {
   checkerboard: { label: 'Checkerboard', className: 'bg-checkerboard' },
-  dark: { label: 'Dark', className: 'bg-zinc-950' },
-  bright: { label: 'Bright', className: 'bg-zinc-100' },
+  dark: { label: 'Dark', className: 'bg-neutral-950' },
+  bright: { label: 'Bright', className: 'bg-neutral-100' },
   gameplay: { label: 'Gameplay', className: 'bg-gameplay' },
 } as const;
 
@@ -98,33 +98,37 @@ export function PreviewStage({ config, viewport, isCustomViewport, onViewportCha
 
   return (
     <main className="order-1 flex h-[55vh] min-w-0 flex-col md:order-2 md:h-auto md:flex-1">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-zinc-800 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-neutral-800 bg-neutral-900 px-4 py-2">
+        <span className="label-caps flex items-center gap-2">
+          <span className="size-2 rounded-full bg-tally" aria-hidden="true" />
+          Preview
+        </span>
         <div className="flex gap-1" role="group" aria-label="Preview background">
           {(Object.keys(BACKGROUNDS) as Background[]).map((key) => (
             <button
               key={key}
               type="button"
               aria-pressed={background === key}
-              className="btn aria-pressed:border-indigo-400! aria-pressed:bg-indigo-500/20"
+              className="btn aria-pressed:border-tally! aria-pressed:bg-tally/20"
               onClick={() => setBackground(key)}
             >
               {BACKGROUNDS[key].label}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 text-sm text-zinc-400">
+        <div className="flex items-center gap-2 text-sm text-neutral-400">
           {dimension('width', 'Viewport width')}×{dimension('height', 'Viewport height')}
           <button type="button" className="btn" disabled={!isCustomViewport} onClick={() => onViewportChange(null)}>
             Recommended
           </button>
         </div>
         <button type="button" className="btn ml-auto" onClick={() => setRestart((n) => n + 1)}>
-          <RotateCw size={14} /> Restart preview
+          <RotateCw size={14} /> Restart
         </button>
       </div>
       <div ref={area} className={`relative min-h-0 flex-1 overflow-hidden ${BACKGROUNDS[background].className}`}>
         <div
-          className="absolute top-1/2 left-1/2 outline-1 outline-dashed outline-zinc-500/60"
+          className="absolute top-1/2 left-1/2 outline-1 outline-dashed outline-neutral-500/60"
           style={{
             width: viewport.width,
             height: viewport.height,
@@ -133,7 +137,7 @@ export function PreviewStage({ config, viewport, isCustomViewport, onViewportCha
         >
           <PreviewFrame key={restart} config={config} viewport={viewport} />
         </div>
-        <span className="absolute right-2 bottom-2 rounded bg-black/60 px-2 py-0.5 text-xs text-zinc-300">
+        <span className="absolute right-2 bottom-2 rounded bg-black/60 px-2 py-0.5 font-mono text-xs text-neutral-300">
           {Math.round(scale * 100)}%
         </span>
       </div>

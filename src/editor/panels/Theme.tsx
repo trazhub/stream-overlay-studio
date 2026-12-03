@@ -43,7 +43,7 @@ export function ThemePanel({ config, onChange }: PanelProps) {
       <Slider label="Corner radius" unit="px" value={theme.borderRadius} min={0} max={60} onChange={(borderRadius) => set({ borderRadius })} />
       <Select label="Shadow" value={theme.shadow} options={SHADOWS} onChange={(shadow) => set({ shadow })} />
       <Slider label="Backdrop blur" unit="px" value={theme.blur} min={0} max={40} onChange={(blur) => set({ blur })} />
-      <p className="text-xs text-zinc-500">Blur cannot affect the game or camera behind a browser source in OBS.</p>
+      <p className="text-xs text-neutral-500">Blur cannot affect the game or camera behind a browser source in OBS.</p>
     </>
   );
 }

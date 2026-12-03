@@ -7,13 +7,13 @@ export function ObsLivePanel({ live }: { live: ObsLive }) {
 
   return (
     <form
-      className="space-y-2 border-b border-zinc-800 p-4"
+      className="space-y-2 border-b border-neutral-800 p-4"
       onSubmit={(e) => {
         e.preventDefault();
         live.connect(password);
       }}
     >
-      <h2 className="text-xs font-medium text-zinc-400">Live updates in OBS</h2>
+      <h2 className="label-caps text-neutral-400">Live updates in OBS</h2>
       {needsPassword && (
         <div className="flex gap-2">
           <input
@@ -34,7 +34,7 @@ export function ObsLivePanel({ live }: { live: ObsLive }) {
           Disconnect
         </button>
       )}
-      <p role="status" className={`text-xs ${live.status === 'error' ? 'text-amber-400' : 'text-zinc-500'}`}>
+      <p role="status" className={`text-xs ${live.status === 'error' ? 'text-amber-400' : 'text-neutral-500'}`}>
         {live.status === 'connected' && 'Connected. Goal changes are sent to OBS as you make them.'}
         {live.status === 'connecting' && 'Connecting to OBS…'}
         {live.status === 'error' && live.error}

@@ -4,7 +4,7 @@ export function Toggle({ label, checked, onChange }: { label: string; checked: b
       <span>{label}</span>
       <input
         type="checkbox"
-        className="size-4 accent-indigo-400"
+        className="size-4 accent-tally"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />

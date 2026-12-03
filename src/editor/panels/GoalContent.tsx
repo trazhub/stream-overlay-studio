@@ -14,7 +14,7 @@ export function GoalContent({ config, onChange }: PanelProps<'goal'>) {
         <TextField label="Suffix (Subs)" value={config.suffix} maxLength={12} onChange={(suffix) => onChange({ ...config, suffix })} />
       </div>
       <Toggle label="Show percentage" checked={config.showPercentage} onChange={(showPercentage) => onChange({ ...config, showPercentage })} />
-      <p className="text-xs text-zinc-500">Without live updates, copy the new URL into OBS after making changes.</p>
+      <p className="text-xs text-neutral-500">Without live updates, copy the new URL into OBS after making changes.</p>
     </>
   );
 }

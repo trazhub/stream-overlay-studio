@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Privacy Policy for VoxelOverlays: what data stays in your browser and how external APIs are used." />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#171717" />
     <meta name="referrer" content="no-referrer" />
     <link rel="canonical" href="https://studio.voxelport.in/privacy.html" />
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
@@ -13,26 +13,26 @@
     <link rel="stylesheet" href="/src/home/home.css" />
   </head>
   <body>
-    <div class="glow" aria-hidden="true"></div>
-    <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-      <a href="./" class="flex items-center gap-2.5 text-sm font-bold tracking-tight text-zinc-100">
-        <img class="logo" src="./logo.svg" width="28" height="28" alt="" aria-hidden="true" />
-        <span>Voxel<span class="gradient-text">Overlays</span></span>
-      </a>
-      <nav class="flex items-center gap-4 text-sm">
-        <a class="link" href="./status.html">Status</a>
-        <a class="link max-sm:hidden" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="button" href="./studio.html">Open Studio</a>
-      </nav>
+    <header class="bar">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+        <a href="./" class="wordmark flex items-center gap-2.5">
+          <img class="logo" src="./logo.svg" width="24" height="24" alt="" aria-hidden="true" />
+          <span>VoxelOverlays</span>
+        </a>
+        <nav class="flex items-center gap-4 text-sm">
+          <a class="link" href="./status.html">Status</a>
+          <a class="link max-sm:hidden" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="button" href="./studio.html">Open Studio</a>
+        </nav>
+      </div>
     </header>
 
     <main class="mx-auto max-w-3xl px-5 pt-10 pb-6">
-      <p class="eyebrow">Legal</p>
-      <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">Privacy Policy</h1>
-      <p class="mt-3 text-sm text-zinc-400">Last updated: December 3, 2026</p>
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Privacy Policy</h1>
+      <p class="mt-3 text-sm text-neutral-400">Last updated: December 3, 2026</p>
 
       <div class="prose mt-8 space-y-6">
-        <section class="card">
+        <section>
           <h2>Summary</h2>
           <p>
             VoxelOverlays has <strong>no user accounts, no analytics, no advertising trackers, and no tracking cookies</strong>.
@@ -40,7 +40,7 @@
           </p>
         </section>
 
-        <section class="card">
+        <section>
           <h2>Data stored in your browser</h2>
           <p>
             The Studio uses your browser's local storage and session storage strictly to keep the app working:
@@ -54,7 +54,7 @@
           <p>You can remove all stored data at any time by clearing site data for this domain in your browser settings.</p>
         </section>
 
-        <section class="card">
+        <section>
           <h2>Overlay URLs</h2>
           <p>
             When you click <strong>Copy OBS URL</strong>, your overlay settings (text, colors, handles, font choices) are compressed directly into the link's query string.
@@ -62,7 +62,7 @@
           </p>
         </section>
 
-        <section class="card">
+        <section>
           <h2>Third-party APIs and services</h2>
           <p>Depending on which features you turn on, your browser or our relay contacts the following services:</p>
           <ul>
@@ -91,16 +91,16 @@
           </ul>
         </section>
 
-        <section class="card">
+        <section>
           <h2>Hosting and security logs</h2>
           <p>
             The website is hosted on <a class="link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Pages</a>,
             and the optional YouTube/Kick relay runs on <a class="link" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Workers</a>.
-            Those providers may process standard connection metadata (such as your IP address) to deliver the site and prevent abuse. Our relay uses your IP address temporarily in memory solely for per-minute rate limiting.
+            Those providers may process standard connection metadata (such as your IP address) to deliver the site and prevent abuse. Our relay uses your IP address temporarily in memory solely for rate limiting, per minute and per day.
           </p>
         </section>
 
-        <section class="card">
+        <section>
           <h2>Contact</h2>
           <p>
             Questions or privacy requests? Open an issue on
@@ -112,7 +112,7 @@
       </div>
     </main>
 
-    <footer class="mx-auto mt-20 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-zinc-800 px-5 py-6 text-sm text-zinc-500">
+    <footer class="mx-auto mt-20 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-neutral-800 px-5 py-6 text-sm text-neutral-500">
       <span>Open source on <a class="link" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>.</span>
       <nav class="flex flex-wrap items-center gap-4" aria-label="Footer">
         <a class="link" href="./status.html">API Status</a>

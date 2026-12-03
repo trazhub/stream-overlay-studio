@@ -45,7 +45,7 @@ function ContentPanel({ config, onChange }: Pick<Props, 'config' | 'onChange'>) 
 
 export function Sidebar({ config, onChange, onSelectType, live, youtube, kick, twitch, goal }: Props) {
   return (
-    <aside className="order-2 w-full shrink-0 border-zinc-800 md:order-1 md:w-80 md:overflow-y-auto md:border-r">
+    <aside className="order-2 w-full shrink-0 border-neutral-800 md:order-1 md:w-80 bg-neutral-900 md:overflow-y-auto md:border-r">
       <WidgetTabs active={config.type} onSelect={onSelectType} />
       {config.type === 'goal' && (
         <>

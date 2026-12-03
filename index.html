@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Free animated stream overlays for OBS Studio and Streamlabs Desktop. Create countdown timers, live Twitch/YouTube/Kick subscriber & follower goal bars, social rotators, and scrolling tickers — no account or watermark." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#171717" />
     <meta name="referrer" content="no-referrer" />
     <link rel="canonical" href="https://studio.voxelport.in/" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -95,40 +95,40 @@
     </script>
   </head>
   <body>
-    <div class="glow" aria-hidden="true"></div>
-    <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-      <a href="./" class="flex items-center gap-2.5 text-sm font-bold tracking-tight text-zinc-100">
-        <img class="logo" src="./logo.svg" width="28" height="28" alt="" aria-hidden="true" />
-        <span>Voxel<span class="gradient-text">Overlays</span></span>
-      </a>
-      <nav class="flex items-center gap-4 text-sm">
-        <a class="link" href="./status.html">Status</a>
-        <a class="link max-sm:hidden" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="button" href="./studio.html">Open Studio</a>
-      </nav>
+    <header class="bar">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+        <a href="./" class="wordmark flex items-center gap-2.5">
+          <img class="logo" src="./logo.svg" width="24" height="24" alt="" aria-hidden="true" />
+          <span>VoxelOverlays</span>
+        </a>
+        <nav class="flex items-center gap-4 text-sm">
+          <a class="link" href="./status.html">Status</a>
+          <a class="link max-sm:hidden" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="button" href="./studio.html">Open Studio</a>
+        </nav>
+      </div>
     </header>
 
     <main class="mx-auto max-w-6xl px-5">
-      <section class="pt-12 pb-20 text-center sm:pt-20">
-        <p class="pill">Free · No account · OBS &amp; Streamlabs</p>
-        <h1 class="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
-          Animated overlays for your stream, <span class="gradient-text">in minutes</span>
-        </h1>
-        <p class="mx-auto mt-5 max-w-xl text-lg text-pretty text-zinc-400">
-          Design a widget in your browser, copy its link and paste it into OBS Studio or Streamlabs. Built for Twitch, YouTube and Kick — free, with no account or watermark.
-        </p>
-        <div class="mt-8 flex flex-wrap justify-center gap-3">
-          <a class="button button-lg" href="./studio.html">Create an overlay</a>
-          <a class="button button-lg button-ghost" href="#widgets">See the widgets</a>
+      <section class="grid items-center gap-8 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:py-16">
+        <div>
+          <h1 class="text-4xl font-bold tracking-tight text-balance text-neutral-50 sm:text-5xl">Stream overlays for OBS and Streamlabs</h1>
+          <p class="mt-4 max-w-md text-lg text-pretty text-neutral-400">
+            Design a widget in your browser, copy its link and add it as a Browser source. Works for Twitch, YouTube and Kick. Free, with no account or watermark.
+          </p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a class="button button-lg" href="./studio.html">Create an overlay</a>
+            <a class="button button-lg button-ghost" href="#widgets">See the widgets</a>
+          </div>
         </div>
 
-        <figure class="stream mt-14 sm:mt-16">
+        <figure class="stream">
           <div class="stream-bar" aria-hidden="true">
-            <span></span><span></span><span></span>
-            <p>Scene: Starting soon</p>
+            <span class="tally">PROGRAM</span>
+            <span class="readout">1920×1080</span>
           </div>
           <div class="stream-screen">
-            <div class="scene" aria-hidden="true"><div class="scene-sun"></div><div class="scene-grid"></div></div>
+            <div class="scene" aria-hidden="true"></div>
             <div class="stream-canvas" aria-hidden="true">
               <div class="overlay overlay-goal"><iframe data-widget="goal" data-font="36" title="Goal widget" tabindex="-1"></iframe></div>
               <div class="overlay overlay-countdown"><iframe data-widget="countdown" data-font="36" title="Countdown widget" tabindex="-1"></iframe></div>
@@ -136,68 +136,69 @@
               <div class="overlay overlay-ticker"><iframe data-widget="ticker" data-font="36" title="Ticker widget" tabindex="-1"></iframe></div>
             </div>
           </div>
-          <figcaption>These are the real widgets, running just as they do in OBS.</figcaption>
+          <figcaption class="readout">These are the real widgets, running just as they do in OBS.</figcaption>
         </figure>
       </section>
 
-      <section aria-labelledby="widgets">
-        <p class="eyebrow">Widgets</p>
-        <h2 id="widgets" class="heading">Four widgets</h2>
-        <div class="grid gap-4 md:grid-cols-2">
-          <article class="card">
-            <div class="demo"><iframe data-widget="countdown" title="Countdown example" loading="lazy" tabindex="-1"></iframe></div>
+      <section class="mt-4" aria-labelledby="widgets">
+        <h2 id="widgets" class="heading">Widgets</h2>
+        <div class="multiview md:grid-cols-2">
+          <article class="cell">
+            <span class="readout">SOURCE 1</span>
+            <div class="demo"><iframe data-widget="countdown" data-preset="hazard" title="Countdown example" loading="lazy" tabindex="-1"></iframe></div>
             <h3>Countdown</h3>
             <p>Count down for a set time or to a date, with a bar or ring.</p>
           </article>
-          <article class="card">
-            <div class="demo"><iframe data-widget="social" title="Social example" loading="lazy" tabindex="-1"></iframe></div>
+          <article class="cell">
+            <span class="readout">SOURCE 2</span>
+            <div class="demo"><iframe data-widget="social" data-preset="esports" title="Social example" loading="lazy" tabindex="-1"></iframe></div>
             <h3>Social</h3>
             <p>Rotate through your accounts, one at a time.</p>
           </article>
-          <article class="card">
-            <div class="demo"><iframe data-widget="goal" title="Goal example" loading="lazy" tabindex="-1"></iframe></div>
+          <article class="cell">
+            <span class="readout">SOURCE 3</span>
+            <div class="demo"><iframe data-widget="goal" data-preset="arcade" title="Goal example" loading="lazy" tabindex="-1"></iframe></div>
             <h3>Goal</h3>
             <p>Show progress towards a target, and update it live in OBS.</p>
           </article>
-          <article class="card">
-            <div class="demo"><iframe data-widget="ticker" title="Ticker example" loading="lazy" tabindex="-1"></iframe></div>
+          <article class="cell">
+            <span class="readout">SOURCE 4</span>
+            <div class="demo"><iframe data-widget="ticker" data-preset="brutalist" title="Ticker example" loading="lazy" tabindex="-1"></iframe></div>
             <h3>Ticker</h3>
             <p>Scroll announcements along the bottom of your stream.</p>
           </article>
         </div>
       </section>
 
-      <section class="mt-20" aria-labelledby="steps">
-        <p class="eyebrow">Three steps</p>
+      <section class="mt-16" aria-labelledby="steps">
         <h2 id="steps" class="heading">How it works</h2>
-        <ol class="grid gap-4 md:grid-cols-3">
-          <li class="card">
-            <span class="step" aria-hidden="true">1</span>
+        <ol class="multiview md:grid-cols-3">
+          <li class="cell">
+            <span class="readout" aria-hidden="true">STEP 1</span>
             <h3>Design</h3>
             <p>Pick a widget, then choose a preset or set your own text, fonts and colors.</p>
           </li>
-          <li class="card">
-            <span class="step" aria-hidden="true">2</span>
+          <li class="cell">
+            <span class="readout" aria-hidden="true">STEP 2</span>
             <h3>Copy</h3>
             <p>Click <strong>Copy OBS URL</strong>. Your settings are stored in the link itself.</p>
           </li>
-          <li class="card">
-            <span class="step" aria-hidden="true">3</span>
+          <li class="cell">
+            <span class="readout" aria-hidden="true">STEP 3</span>
             <h3>Add to OBS or Streamlabs</h3>
             <p>Add a <strong>Browser</strong> source in OBS Studio or Streamlabs Desktop, paste the link and set the size shown in the Studio.</p>
           </li>
         </ol>
       </section>
 
-      <section class="mt-20" aria-labelledby="faq">
-        <p class="eyebrow">Questions</p>
-        <h2 id="faq" class="heading">Frequently asked questions</h2>
-        <div class="grid gap-3 md:grid-cols-2">
+      <section class="mt-16" aria-labelledby="faq">
+        <h2 id="faq" class="heading">Questions</h2>
+        <div>
           <details class="faq" open>
             <summary>Is VoxelOverlays really free with no watermark or account?</summary>
             <p>Yes. VoxelOverlays is 100% free and open source with no login, no subscription, and no watermark on your stream.</p>
           </details>
-          <details class="faq" open>
+          <details class="faq">
             <summary>Does it work with OBS Studio and Streamlabs Desktop?</summary>
             <p>Yes. Every widget uses a standard Browser Source URL, so it works in OBS Studio, Streamlabs Desktop, SE.Live, Meld Studio, PRISM Live, and XSplit.</p>
           </details>
@@ -212,28 +213,29 @@
         </div>
       </section>
 
-      <section class="mt-20 text-center" aria-labelledby="maker">
-        <p class="eyebrow">Who made this</p>
+      <section class="mt-16" aria-labelledby="maker">
         <h2 id="maker" class="heading">Made by trazz</h2>
-        <a class="mx-auto block max-w-[410px]" href="https://discord.com/users/835584835443228702" target="_blank" rel="noopener noreferrer">
-          <img
-            class="aspect-[410/210] w-full"
-            src="https://lanyard.cnrad.dev/api/835584835443228702"
-            width="410"
-            height="210"
-            loading="lazy"
-            referrerpolicy="no-referrer"
-            alt="trazz on Discord"
-          />
-        </a>
-        <div class="mt-5 flex flex-wrap justify-center gap-3">
-          <a class="button button-ghost" href="https://trazz.art/" target="_blank" rel="noopener noreferrer">trazz.art</a>
-          <a class="button" href="https://discord.gg/XdD2Yz7DE" target="_blank" rel="noopener noreferrer">Join the Discord</a>
+        <div class="flex flex-wrap items-center gap-6">
+          <a class="block w-full max-w-[410px]" href="https://discord.com/users/835584835443228702" target="_blank" rel="noopener noreferrer">
+            <img
+              class="aspect-[410/210] w-full"
+              src="https://lanyard.cnrad.dev/api/835584835443228702"
+              width="410"
+              height="210"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+              alt="trazz on Discord"
+            />
+          </a>
+          <div class="flex flex-wrap gap-3">
+            <a class="button button-ghost" href="https://trazz.art/" target="_blank" rel="noopener noreferrer">trazz.art</a>
+            <a class="button" href="https://discord.gg/XdD2Yz7DE" target="_blank" rel="noopener noreferrer">Join the Discord</a>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="mx-auto mt-24 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-zinc-800 px-5 py-6 text-sm text-zinc-500">
+    <footer class="mx-auto mt-24 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-neutral-800 px-5 py-6 text-sm text-neutral-500">
       <span>Open source on <a class="link" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>.</span>
       <nav class="flex flex-wrap items-center gap-4" aria-label="Footer">
         <a class="link" href="./status.html">API Status</a>

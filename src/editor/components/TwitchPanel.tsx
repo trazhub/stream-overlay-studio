@@ -9,8 +9,8 @@ export function TwitchPanel({ twitch, kind }: { twitch: TwitchCount; kind: Count
   const error = twitch.error || (subs && connected ? twitch.subscriberError : '');
 
   return (
-    <div className="space-y-2 border-b border-zinc-800 p-4">
-      <h2 className="text-xs font-medium text-zinc-400">Twitch {kind} (automatic)</h2>
+    <div className="space-y-2 border-b border-neutral-800 p-4">
+      <h2 className="label-caps text-neutral-400">Twitch {kind} (automatic)</h2>
       {needsPermission && (
         <button type="button" className="btn w-full" onClick={() => twitch.connect(true)}>
           Allow subscriber count
@@ -19,7 +19,7 @@ export function TwitchPanel({ twitch, kind }: { twitch: TwitchCount; kind: Count
       <button type="button" className="btn w-full" onClick={connected ? twitch.disconnect : () => twitch.connect(subs)}>
         {connected ? 'Disconnect Twitch' : 'Connect Twitch'}
       </button>
-      <p role="status" className={`text-xs ${error || needsPermission ? 'text-amber-400' : 'text-zinc-500'}`}>
+      <p role="status" className={`text-xs ${error || needsPermission ? 'text-amber-400' : 'text-neutral-500'}`}>
         {error ||
           (needsPermission && 'Twitch needs your permission to share the subscriber count.') ||
           (!connected && `Sign in to fill in Current with your ${kind.slice(0, -1)} count.`) ||
