@@ -43,3 +43,25 @@ describe('OBS password is kept in memory only', () => {
     expect(source).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|obs-password/);
   });
 });
+
+describe('desktop-only state', () => {
+  function Desktop() {
+    const live = useObsLive([]);
+    return <i data-desktop={String(live.desktop !== null)} data-remember={String(live.desktop?.remember)} />;
+  }
+
+  it('is absent in a normal browser, so nothing is ever remembered there', () => {
+    expect(renderToString(<Desktop />)).toContain('data-desktop="false"');
+  });
+
+  it('is present inside the app, and does not ask for the saved password while rendering', () => {
+    const invoke = vi.fn(async () => null);
+    vi.stubGlobal('window', { __TAURI__: { core: { invoke } } });
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem() {}, removeItem() {} });
+    const html = renderToString(<Desktop />);
+    expect(html).toContain('data-desktop="true"');
+    expect(html).toContain('data-remember="true"');
+    // Restoring happens after the page is shown, never during render, and still starts out disconnected.
+    expect(invoke).not.toHaveBeenCalled();
+  });
+});

@@ -10,6 +10,8 @@ const live = (status: ObsStatus): ObsLive => ({
   connect: vi.fn(),
   disconnect: vi.fn(),
   emit: () => false,
+  request: vi.fn(async () => ({})),
+  desktop: null,
 });
 const hasInput = (html: string) => html.includes('aria-label="OBS WebSocket password"');
 
@@ -49,5 +51,35 @@ describe('OBS password field', () => {
   it('never touches browser storage', () => {
     const source = readFileSync(new URL('./ObsLivePanel.tsx', import.meta.url), 'utf8');
     expect(source).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/);
+  });
+});
+
+describe('OBS panel inside the desktop app', () => {
+  const inApp = (remember: boolean): ObsLive => ({
+    ...live('off'),
+    desktop: { remember, setRemember: vi.fn() },
+  });
+
+  it('offers to remember the password on this computer only in the app', () => {
+    expect(renderToString(<ObsLivePanel live={live('off')} />)).not.toContain('Remember');
+    const html = renderToString(<ObsLivePanel live={inApp(true)} />);
+    expect(html).toContain('Remember on this computer');
+    expect(html).toContain('type="checkbox"');
+  });
+
+  it('reflects the remember choice', () => {
+    expect(renderToString(<ObsLivePanel live={inApp(true)} />)).toMatch(/type="checkbox"[^>]*checked/);
+    expect(renderToString(<ObsLivePanel live={inApp(false)} />)).not.toMatch(/type="checkbox"[^>]*checked/);
+  });
+
+  it('says where the password is kept, matching the choice', () => {
+    expect(renderToString(<ObsLivePanel live={inApp(true)} />)).toContain('Windows Credential Manager');
+    expect(renderToString(<ObsLivePanel live={inApp(false)} />)).toContain('memory only');
+    expect(renderToString(<ObsLivePanel live={live('off')} />)).toContain('memory only');
+  });
+
+  it('keeps showing the remember choice while connected, so it can be turned off', () => {
+    const html = renderToString(<ObsLivePanel live={{ ...live('connected'), desktop: { remember: true, setRemember: vi.fn() } }} />);
+    expect(html).toContain('Remember on this computer');
   });
 });

@@ -12,10 +12,14 @@ export async function obsAuth(password: string, salt: string, challenge: string)
   return sha256Base64((await sha256Base64(password + salt)) + challenge);
 }
 
+/** OBS refused a request, or never answered it. The message is safe to show to the user. */
+export class ObsRequestError extends Error {}
+
 export interface ObsConnection {
-  /** Raises a window event in every OBS Browser Source. */
-  /** Returns false when the event could not be handed to OBS, for example while disconnected. */
+  /** Raises a window event in every OBS Browser Source. Returns false if it could not be handed to OBS. */
   emit: (eventName: string, eventData: Record<string, string>) => boolean;
+  /** Sends an obs-websocket request and resolves with OBS's answer. Rejects with an ObsRequestError. */
+  request: (requestType: string, requestData?: object) => Promise<Record<string, unknown>>;
   close: () => void;
 }
 
@@ -26,6 +30,14 @@ interface Handlers {
 }
 
 const AUTH_FAILED = 4009;
+/** How long a request may wait for OBS before it is given up on. */
+const REQUEST_TIMEOUT_MS = 10_000;
+
+interface PendingRequest {
+  resolve: (data: Record<string, unknown>) => void;
+  reject: (error: ObsRequestError) => void;
+  timer: ReturnType<typeof setTimeout>;
+}
 
 export function connectObs(password: string, { onReady, onError }: Handlers): ObsConnection {
   let socket: WebSocket;
@@ -36,12 +48,24 @@ export function connectObs(password: string, { onReady, onError }: Handlers): Ob
       'Your browser blocked the local connection to OBS. Allow local network access for this site and try again.',
       false,
     );
-    return { emit: () => false, close() {} };
+    return {
+      emit: () => false,
+      request: () => Promise.reject(new ObsRequestError('OBS is not connected.')),
+      close() {},
+    };
   }
 
   let ready = false;
   let closed = false;
   let requests = 0;
+  const pending = new Map<string, PendingRequest>();
+  const failPending = (message: string) => {
+    for (const [id, request] of pending) {
+      clearTimeout(request.timer);
+      request.reject(new ObsRequestError(message));
+      pending.delete(id);
+    }
+  };
   const send = (op: number, d: object): boolean => {
     if (closed || socket.readyState !== WebSocket.OPEN) return false;
     try {
@@ -80,7 +104,17 @@ export function connectObs(password: string, { onReady, onError }: Handlers): Ob
       onReady();
     } else if (op === 7 && d) {
       const status = d.requestStatus as { result?: unknown; comment?: unknown; code?: unknown } | undefined;
-      if (status && status.result === false) {
+      const waiting = typeof d.requestId === 'string' ? pending.get(d.requestId) : undefined;
+      if (waiting && typeof d.requestId === 'string') {
+        // An answer to a request someone is waiting on: hand it over, and do not treat a refusal as a lost connection.
+        pending.delete(d.requestId);
+        clearTimeout(waiting.timer);
+        if (status && status.result === false) {
+          waiting.reject(new ObsRequestError(String(status.comment || `OBS refused the request (code ${String(status.code)}).`)));
+        } else {
+          waiting.resolve((d.responseData as Record<string, unknown> | undefined) ?? {});
+        }
+      } else if (status && status.result === false) {
         onError(`OBS rejected the update: ${String(status.comment ?? status.code ?? 'unknown error')}`, false);
       }
     }
@@ -88,6 +122,7 @@ export function connectObs(password: string, { onReady, onError }: Handlers): Ob
 
   socket.onclose = (event) => {
     ready = false;
+    failPending('The connection to OBS was lost.');
     if (closed) return;
     onError(
       event.code === AUTH_FAILED
@@ -110,9 +145,28 @@ export function connectObs(password: string, { onReady, onError }: Handlers): Ob
         },
       });
     },
+    request(requestType, requestData) {
+      if (!ready || socket.readyState !== WebSocket.OPEN) {
+        return Promise.reject(new ObsRequestError('OBS is not connected.'));
+      }
+      return new Promise((resolve, reject) => {
+        const requestId = String(++requests);
+        const timer = setTimeout(() => {
+          pending.delete(requestId);
+          reject(new ObsRequestError('OBS did not answer in time.'));
+        }, REQUEST_TIMEOUT_MS);
+        pending.set(requestId, { resolve, reject, timer });
+        if (!send(6, { requestType, requestId, ...(requestData ? { requestData } : {}) })) {
+          pending.delete(requestId);
+          clearTimeout(timer);
+          reject(new ObsRequestError('OBS is not connected.'));
+        }
+      });
+    },
     close() {
       closed = true;
       ready = false;
+      failPending('The connection to OBS was closed.');
       socket.close();
     },
   };

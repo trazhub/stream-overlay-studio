@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -83,6 +84,15 @@ export default defineConfig({
   // Relative asset paths, so the build works under any GitHub Pages sub-path.
   base: './',
   plugins: [react(), tailwindcss(), productionCsp()],
+  server: {
+    // The desktop app's Rust build writes thousands of files under src-tauri/target. The dev server must not
+    // watch them, or every Rust build reloads the open Studio page.
+    watch: { ignored: ['**/src-tauri/**'] },
+  },
+  test: {
+    // Keep test discovery out of the Rust build output and other generated folders.
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.git/**', '**/src-tauri/**', '**/.github/**'],
+  },
   build: {
     rolldownOptions: {
       input: {

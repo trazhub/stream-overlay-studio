@@ -41,6 +41,8 @@ export function App() {
       <ActionBar
         config={studio.config}
         viewport={studio.viewport}
+        obs={live}
+        sourceSuffix={studio.config.type === 'goal' ? ` ${studio.goalSlot + 1}` : ''}
         onImport={studio.setConfig}
         onReset={() => {
           studio.reset();

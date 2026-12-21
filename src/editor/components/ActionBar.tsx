@@ -1,13 +1,20 @@
-import { Copy, Download, RotateCcw, Upload } from 'lucide-react';
+import { Copy, Download, MonitorPlay, RotateCcw, Upload } from 'lucide-react';
 import { useRef } from 'react';
 import type { Size } from '../../config/defaults';
+import { overlayBase } from '../../config/overlays';
 import type { WidgetConfig } from '../../types/widget';
+import { getDesktopBridge } from '../../utils/desktop';
+import { addOverlaysToObs, overlaySourceFor, type SourceResult } from '../../utils/obsSources';
 import { isWidgetConfigShape, sanitizeConfig } from '../../utils/sanitize';
 import { buildWidgetUrl } from '../../utils/urlState';
+import type { ObsLive } from '../state/useObsLive';
 
 interface Props {
   config: WidgetConfig;
   viewport: Size;
+  obs: ObsLive;
+  /** Tells apart sources of the same kind, such as the two goals. */
+  sourceSuffix: string;
   onImport: (config: WidgetConfig) => void;
   onReset: () => void;
   notify: (message: string) => void;
@@ -22,12 +29,41 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function ActionBar({ config, viewport, onImport, onReset, notify }: Props) {
+/** One plain sentence about what Add to OBS did. */
+function describe(scene: string, [result]: SourceResult[]): string {
+  if (!result) return 'Nothing was added.';
+  switch (result.status) {
+    case 'created':
+      return `Added "${result.name}" to your "${scene}" scene. Move it where you want it in OBS.`;
+    case 'updated':
+      return `Updated "${result.name}" in OBS with your latest changes.`;
+    default:
+      return `"${result.name}" was not added. ${result.reason ?? ''}`.trim();
+  }
+}
+
+export function ActionBar({ config, viewport, obs, sourceSuffix, onImport, onReset, notify }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
   const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
 
+  // OBS has to be able to open the link, so the desktop app uses the public site's address.
+  const base = overlayBase(getDesktopBridge() !== null, window.location.href);
+
+  const addToObs = async () => {
+    if (obs.status !== 'connected') {
+      notify('Connect OBS first, in "Live updates in OBS" on the left. Then Add to OBS puts this overlay in your scene.');
+      return;
+    }
+    try {
+      const { scene, results } = await addOverlaysToObs(obs.request, [overlaySourceFor(config, base, sourceSuffix)]);
+      notify(describe(scene, results));
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'OBS could not add the overlay.');
+    }
+  };
+
   const copyUrl = async () => {
-    const url = buildWidgetUrl(config, window.location.href);
+    const url = buildWidgetUrl(config, base);
     if (await copyText(url)) {
       notify(`Copied. In OBS set the Browser Source to ${viewport.width} × ${viewport.height}.`);
     } else {
@@ -93,6 +129,9 @@ export function ActionBar({ config, viewport, onImport, onReset, notify }: Props
         }}
       >
         <RotateCcw size={14} /> Reset Defaults
+      </button>
+      <button type="button" className="btn" onClick={() => void addToObs()}>
+        <MonitorPlay size={14} /> Add to OBS
       </button>
       <button type="button" className="btn border-tally! bg-tally! font-semibold text-white hover:bg-tally-hover!" onClick={() => void copyUrl()}>
         <Copy size={14} /> Copy OBS URL

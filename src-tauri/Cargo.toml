@@ -1,0 +1,31 @@
+[package]
+name = "voxeloverlays"
+version = "0.1.0"
+description = "VoxelOverlays desktop app: the Studio in its own window, with the OBS password kept in Windows Credential Manager"
+license = "MIT"
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "voxeloverlays_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# Windows Credential Manager. Without a backend feature the crate would silently keep secrets in memory only.
+keyring = { version = "3", default-features = false, features = ["windows-native"] }
+
+[features]
+# Serve the bundled Studio instead of a dev server. On by default so a plain `cargo build --release` works.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"

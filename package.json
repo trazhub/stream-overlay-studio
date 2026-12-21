@@ -8,7 +8,10 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "desktop": "npm run build && cargo run --release --manifest-path src-tauri/Cargo.toml",
+    "desktop:build": "npm run build && cargo build --release --manifest-path src-tauri/Cargo.toml",
+    "desktop:test": "cargo test --release --lib --manifest-path src-tauri/Cargo.toml"
   },
   "dependencies": {
     "lucide-react": "^1.84.0",

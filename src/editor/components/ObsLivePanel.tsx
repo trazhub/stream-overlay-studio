@@ -37,13 +37,25 @@ function PasswordField({ onConnect }: { onConnect: (password: string) => void })
 }
 
 export function ObsLivePanel({ live }: { live: ObsLive }) {
+  const { desktop } = live;
   return (
     <div className="space-y-2 border-b border-neutral-800 p-4">
       <h2 className="label-caps text-neutral-400">Live updates in OBS</h2>
       {needsPassword(live.status) && <PasswordField onConnect={live.connect} />}
+      {desktop && (
+        <label className="flex items-center gap-2 text-xs text-neutral-300">
+          <input
+            type="checkbox"
+            className="accent-tally"
+            checked={desktop.remember}
+            onChange={(e) => desktop.setRemember(e.target.checked)}
+          />
+          Remember on this computer
+        </label>
+      )}
       {live.status !== 'off' && (
         <button type="button" className="btn w-full" onClick={live.disconnect}>
-          Disconnect
+          Disconnect{desktop?.remember ? ' and forget the password' : ''}
         </button>
       )}
       <p role="status" className={`text-xs ${live.status === 'error' ? 'text-amber-400' : 'text-neutral-500'}`}>
@@ -51,11 +63,12 @@ export function ObsLivePanel({ live }: { live: ObsLive }) {
         {live.status === 'connecting' && 'Connecting to OBS…'}
         {live.status === 'error' && live.error}
         {live.status === 'off' &&
-          'In OBS, enable Tools → WebSocket Server Settings. Then connect, and copy the OBS URL into your source once.'}
+          'In OBS, enable Tools → WebSocket Server Settings. Then connect, and use Add to OBS at the top to put the overlay in your scene.'}
       </p>
       <p className="text-xs text-neutral-500">
-        The password is kept in this tab's memory only. It is not saved, so after you reload or close the Studio you
-        type it again.
+        {desktop?.remember
+          ? 'The password is kept in Windows Credential Manager on this computer, for VoxelOverlays only. It is not stored in the app\'s files or in any link, and the app reconnects with it on launch.'
+          : "The password is kept in this tab's memory only. It is not saved, so after you reload or close the Studio you type it again."}
       </p>
     </div>
   );

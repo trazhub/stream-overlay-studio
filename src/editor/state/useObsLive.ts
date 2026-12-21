@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GoalConfig } from '../../types/widget';
 import { LIVE_EVENT } from '../../utils/liveGoal';
-import { connectObs, type ObsConnection } from '../../utils/obsSocket';
+import {
+  forgetPassword,
+  getDesktopBridge,
+  readRememberPreference,
+  rememberPassword,
+  restoreSavedPassword,
+  writeRememberPreference,
+} from '../../utils/desktop';
+import { connectObs, ObsRequestError, type ObsConnection } from '../../utils/obsSocket';
 
 /** Re-sent regularly so a reloaded or newly shown source catches up. */
 const RESEND_MS = 3000;
@@ -15,6 +23,10 @@ export interface ObsLive {
   disconnect: () => void;
   /** Raises a window event in every OBS Browser Source. False if OBS is not connected. */
   emit: (eventName: string, eventData: Record<string, string>) => boolean;
+  /** Sends a request to OBS and resolves with its answer. Rejects if OBS is not connected or refuses. */
+  request: (requestType: string, requestData?: object) => Promise<Record<string, unknown>>;
+  /** Only inside the desktop app: whether the password is kept in Windows Credential Manager. */
+  desktop: { remember: boolean; setRemember: (remember: boolean) => void } | null;
 }
 
 export function useObsLive(goals: readonly GoalConfig[]): ObsLive {
@@ -25,6 +37,15 @@ export function useObsLive(goals: readonly GoalConfig[]): ObsLive {
   const [status, setStatus] = useState<ObsStatus>('off');
   const [error, setError] = useState('');
   const connection = useRef<ObsConnection | null>(null);
+  // Only the desktop app has this. In a browser the password never leaves this component's memory.
+  const bridge = useMemo(() => getDesktopBridge(), []);
+  const [remember, setRememberState] = useState(() => (bridge ? readRememberPreference() : false));
+  const rememberRef = useRef(remember);
+  rememberRef.current = remember;
+  const passwordRef = useRef<string | null>(null);
+  passwordRef.current = password;
+  /** The password already in secure storage, so it is not written again on every reconnect. */
+  const savedPassword = useRef<string | null>(null);
 
   useEffect(() => {
     if (password === null) return;
@@ -33,6 +54,12 @@ export function useObsLive(goals: readonly GoalConfig[]): ObsLive {
       onReady: () => {
         setStatus('connected');
         setError('');
+        // A password that just worked is worth keeping. A wrong one never reaches this point.
+        if (bridge && rememberRef.current && savedPassword.current !== password) {
+          void rememberPassword(bridge, password).then((saved) => {
+            if (saved) savedPassword.current = password;
+          });
+        }
       },
       onError: (message, retry) => {
         setStatus('error');
@@ -47,7 +74,26 @@ export function useObsLive(goals: readonly GoalConfig[]): ObsLive {
       connection.current = null;
       socket.close();
     };
-  }, [password, attempt]);
+  }, [password, attempt, bridge]);
+
+  // In the desktop app, reconnect on launch with the saved password, so nothing has to be typed.
+  useEffect(() => {
+    if (!bridge || !remember) return;
+    let cancelled = false;
+    void restoreSavedPassword(bridge).then((saved) => {
+      // Never override a password typed in the meantime.
+      if (cancelled || !saved || passwordRef.current !== null) return;
+      savedPassword.current = saved;
+      setStatus('connecting');
+      setPassword(saved);
+      setAttempt((n) => n + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Runs once per launch: later changes to the choice are handled in setRemember.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bridge]);
 
   useEffect(() => {
     if (status !== 'connected') return;
@@ -74,12 +120,43 @@ export function useObsLive(goals: readonly GoalConfig[]): ObsLive {
     setPassword(null);
     setStatus('off');
     setError('');
-  }, []);
+    // Disconnecting is a clear choice to stop, so a saved password is forgotten too.
+    savedPassword.current = null;
+    if (bridge) void forgetPassword(bridge);
+  }, [bridge]);
+
+  const setRemember = useCallback(
+    (next: boolean) => {
+      setRememberState(next);
+      if (!bridge) return;
+      writeRememberPreference(next);
+      if (!next) {
+        savedPassword.current = null;
+        void forgetPassword(bridge);
+      } else if (passwordRef.current && connection.current) {
+        const current = passwordRef.current;
+        void rememberPassword(bridge, current).then((saved) => {
+          if (saved) savedPassword.current = current;
+        });
+      }
+    },
+    [bridge],
+  );
 
   const emit = useCallback(
     (eventName: string, eventData: Record<string, string>) => connection.current?.emit(eventName, eventData) ?? false,
     [],
   );
 
-  return { status, error, connect, disconnect, emit };
+  const request = useCallback(
+    (requestType: string, requestData?: object) =>
+      connection.current
+        ? connection.current.request(requestType, requestData)
+        : Promise.reject(new ObsRequestError('OBS is not connected.')),
+    [],
+  );
+
+  const desktop = useMemo(() => (bridge ? { remember, setRemember } : null), [bridge, remember, setRemember]);
+
+  return { status, error, connect, disconnect, emit, request, desktop };
 }

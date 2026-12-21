@@ -1,0 +1,198 @@
+//! VoxelOverlays desktop app.
+//!
+//! A thin native shell around the existing Studio. It adds one thing a web page cannot do safely: keep
+//! the OBS WebSocket password in Windows Credential Manager, so it is typed once instead of every launch.
+//!
+//! Nothing else is exposed to the page. There is no file, shell or network access, and no code path for
+//! reading any secret other than the ones listed in [`ALLOWED_KEYS`].
+
+use keyring::Entry;
+use tauri::{Url, WebviewUrl, WebviewWindowBuilder};
+
+/// Name the secrets are filed under in Windows Credential Manager.
+const SERVICE: &str = "VoxelOverlays";
+
+/// The only secrets the Studio may keep. Anything else is refused, whatever the page asks for.
+const ALLOWED_KEYS: &[&str] = &["obs-password"];
+
+/// Windows limits a stored credential to 2560 bytes. This stays well under that for any text.
+const MAX_SECRET_CHARS: usize = 512;
+
+/// Accepts only the secret names in [`ALLOWED_KEYS`].
+pub fn check_key(key: &str) -> Result<&str, String> {
+    if ALLOWED_KEYS.contains(&key) {
+        Ok(key)
+    } else {
+        Err("That secret name is not allowed.".to_string())
+    }
+}
+
+/// Rejects empty and oversized values. The message never repeats the value.
+pub fn check_value(value: &str) -> Result<(), String> {
+    if value.is_empty() {
+        Err("There is nothing to save.".to_string())
+    } else if value.chars().count() > MAX_SECRET_CHARS {
+        Err("That value is too long to save.".to_string())
+    } else {
+        Ok(())
+    }
+}
+
+/// True only for the app's own pages. Anything else, such as a link that tries to take over the window, is refused.
+pub fn allow_navigation(url: &Url) -> bool {
+    match (url.scheme(), url.host_str()) {
+        // The bundled Studio, served by the app itself.
+        ("https", Some("tauri.localhost")) => true,
+        // The development server, in debug builds only.
+        ("http", Some("localhost")) => cfg!(debug_assertions) && url.port() == Some(5173),
+        ("about", _) => url.as_str() == "about:blank",
+        _ => false,
+    }
+}
+
+fn get_from(entry: &Entry) -> Result<Option<String>, String> {
+    match entry.get_password() {
+        Ok(value) => Ok(Some(value)),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+fn set_into(entry: &Entry, value: &str) -> Result<(), String> {
+    check_value(value)?;
+    entry.set_password(value).map_err(|e| e.to_string())
+}
+
+fn delete_from(entry: &Entry) -> Result<(), String> {
+    match entry.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+fn entry_for(key: &str) -> Result<Entry, String> {
+    Entry::new(SERVICE, check_key(key)?).map_err(|e| e.to_string())
+}
+
+/// The saved secret, or nothing if none is saved.
+#[tauri::command]
+fn secret_get(key: String) -> Result<Option<String>, String> {
+    get_from(&entry_for(&key)?)
+}
+
+#[tauri::command]
+fn secret_set(key: String, value: String) -> Result<(), String> {
+    set_into(&entry_for(&key)?, &value)
+}
+
+/// Forgets the secret. Succeeds if there was none.
+#[tauri::command]
+fn secret_delete(key: String) -> Result<(), String> {
+    delete_from(&entry_for(&key)?)
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![secret_get, secret_set, secret_delete])
+        .setup(|app| {
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("studio.html".into()))
+                .title("VoxelOverlays Studio")
+                .inner_size(1440.0, 900.0)
+                .min_inner_size(900.0, 600.0)
+                // A secure origin, so the page can use Web Crypto for the OBS login.
+                .use_https_scheme(true)
+                .on_navigation(allow_navigation)
+                .build()?;
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("VoxelOverlays could not start");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use keyring::{mock, set_default_credential_builder};
+
+    fn mock_entry(name: &str) -> Entry {
+        set_default_credential_builder(mock::default_credential_builder());
+        Entry::new(SERVICE, name).unwrap()
+    }
+
+    fn url(text: &str) -> Url {
+        Url::parse(text).unwrap()
+    }
+
+    #[test]
+    fn only_the_obs_password_may_be_kept() {
+        assert_eq!(check_key("obs-password"), Ok("obs-password"));
+        for bad in ["", "OBS-PASSWORD", "obs-password ", "../obs-password", "google-token", "youtube-token", "*"] {
+            assert!(check_key(bad).is_err(), "{bad:?} should be refused");
+        }
+    }
+
+    #[test]
+    fn values_must_be_present_and_bounded() {
+        assert!(check_value("x").is_ok());
+        assert!(check_value(&"x".repeat(MAX_SECRET_CHARS)).is_ok());
+        assert!(check_value("").is_err());
+        assert!(check_value(&"x".repeat(MAX_SECRET_CHARS + 1)).is_err());
+        // Counted in characters, not bytes, so non-Latin passwords are not cut short.
+        assert!(check_value(&"é".repeat(MAX_SECRET_CHARS)).is_ok());
+    }
+
+    #[test]
+    fn errors_never_repeat_the_value() {
+        let secret = "correct horse battery staple".repeat(40);
+        let message = check_value(&secret).unwrap_err();
+        assert!(!message.contains("correct horse"));
+    }
+
+    #[test]
+    fn a_saved_secret_can_be_read_back_and_forgotten() {
+        let entry = mock_entry("round-trip");
+        assert_eq!(get_from(&entry), Ok(None));
+        set_into(&entry, "dummy-value").unwrap();
+        assert_eq!(get_from(&entry), Ok(Some("dummy-value".to_string())));
+        delete_from(&entry).unwrap();
+        assert_eq!(get_from(&entry), Ok(None));
+    }
+
+    #[test]
+    fn forgetting_a_secret_that_is_not_there_succeeds() {
+        assert_eq!(delete_from(&mock_entry("never-saved")), Ok(()));
+    }
+
+    #[test]
+    fn an_empty_value_is_not_saved() {
+        let entry = mock_entry("empty");
+        assert!(set_into(&entry, "").is_err());
+        assert_eq!(get_from(&entry), Ok(None));
+    }
+
+    #[test]
+    fn navigation_stays_on_the_apps_own_pages() {
+        assert!(allow_navigation(&url("https://tauri.localhost/studio.html")));
+        assert!(allow_navigation(&url("https://tauri.localhost/widget.html?v=1&d=abc")));
+        assert!(allow_navigation(&url("about:blank")));
+        for bad in [
+            "https://studio.voxelport.in/studio.html",
+            "https://evil.example/",
+            "https://tauri.localhost.evil.example/",
+            "http://tauri.localhost/studio.html",
+            "https://accounts.google.com/o/oauth2/v2/auth",
+            "file:///C:/Windows/win.ini",
+            "javascript:alert(1)",
+            "about:srcdoc",
+        ] {
+            assert!(!allow_navigation(&url(bad)), "{bad} should be refused");
+        }
+    }
+
+    #[test]
+    fn the_dev_server_is_allowed_only_in_debug_builds_and_only_on_its_port() {
+        assert_eq!(allow_navigation(&url("http://localhost:5173/studio.html")), cfg!(debug_assertions));
+        assert!(!allow_navigation(&url("http://localhost:8080/")));
+        assert!(!allow_navigation(&url("http://localhost/")));
+    }
+}

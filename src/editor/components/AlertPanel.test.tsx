@@ -5,7 +5,7 @@ import type { ObsLive } from '../state/useObsLive';
 import type { IdentityView, SubscriberAlerts } from '../state/useSubscriberAlerts';
 import { AlertPanel } from './AlertPanel';
 
-const obs: ObsLive = { status: 'off', error: '', connect: vi.fn(), disconnect: vi.fn(), emit: () => false };
+const obs: ObsLive = { status: 'off', error: '', connect: vi.fn(), disconnect: vi.fn(), emit: () => false, request: vi.fn(async () => ({})), desktop: null };
 
 function render(identity: IdentityView, expected = '') {
   const alerts: SubscriberAlerts = {
