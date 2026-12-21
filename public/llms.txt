@@ -16,6 +16,7 @@ VoxelOverlays lets streamers design animated browser-source overlays directly in
 - **Countdown Timer**: Starting soon / BRB timer counting down for a fixed duration or to a specific date/time, with linear progress bar or circular ring styles.
 - **Social Rotator**: Animated pill, card, or minimal handle rotator cycling through YouTube, Twitch, Kick, Discord, X/Twitter, Instagram, TikTok, and custom links.
 - **Live Subscriber & Follower Goal Bar**: Supports up to two simultaneous goals with live OBS WebSocket updates (no browser source reload needed) and automatic count syncing for **Twitch** (followers & subscribers), **YouTube** (subscribers), and **Kick** (subscribers).
+- **New-subscriber Alert, Events list and Credits roll**: a corner alert and a recent-events list for new YouTube subscribers (optional read-only Google sign-in; only public subscriptions are visible; checked about once a minute, so not instant; the sign-in is kept in memory only) and end-of-stream credits from names you type. Test alerts are tagged TEST.
 - **Scrolling Announcement Ticker**: Smooth infinite horizontal marquee bar with customizable badge (e.g., LIVE), speed, and separator icons.
 
 ## Styling & Customization

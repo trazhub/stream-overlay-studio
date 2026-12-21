@@ -1,6 +1,6 @@
 # VoxelOverlays
 
-Design animated stream overlays in the browser and add them to OBS as a Browser Source. There is no backend or account: each overlay's settings are stored in its URL.
+Design animated stream overlays in the browser and add them to OBS as a Browser Source. There is no backend and no account of your own: each overlay's settings are stored in its URL. A few optional features sign in to another service (Twitch, or Google for YouTube alerts); those sign-ins go straight from your browser to that service.
 
 ## Widgets
 
@@ -10,6 +10,9 @@ Design animated stream overlays in the browser and add them to OBS as a Browser 
 | Social | Your accounts, rotating one at a time |
 | Goal | Progress towards a target, such as subscribers or donations |
 | Ticker | Scrolling announcements with an optional badge |
+| Alert | A new-subscriber alert in a corner of the stream (YouTube, see [docs](docs/youtube-alerts.md)) |
+| Events | A list of the most recent subscriber alerts. Test entries are tagged TEST |
+| Credits | End-of-stream credits that scroll up, from names you type in. No account needed |
 
 ## Add an overlay to OBS
 
@@ -36,7 +39,7 @@ Goal changes can appear in OBS as you make them. This is free and needs no accou
 3. Click **Copy OBS URL** and paste it into your goal's Browser Source. You only need to do this once.
 4. Edit the goal. OBS follows without reloading the source.
 
-If the connection fails, check that your browser lets the site reach apps on your computer. The Studio expects the default port, 4455. The password is saved in your browser until you click **Disconnect**.
+If the connection fails, check that your browser lets the site reach apps on your computer. The Studio expects the default port, 4455. The password is kept in the tab's memory only and is never saved, so type it again and click **Connect** after you reload or close the Studio. See [docs/youtube-alerts.md](docs/youtube-alerts.md#security-and-privacy-tradeoffs).
 
 ## Show your Kick subscribers
 
@@ -85,6 +88,20 @@ For paid subscribers, set **Goal type** to **Subscribers**. Twitch then asks for
 
 If you host your own copy, register a **Public** app in the [Twitch developer console](https://dev.twitch.tv/console) with your `studio.html` address as the redirect URL, and put its Client ID in `src/config/twitch.ts`.
 
+## New-subscriber alerts on YouTube
+
+The **Alert** tab shows a themed alert in a corner of your stream when someone new subscribes. The **Events** tab lists the most recent ones, and **Credits** rolls end-of-stream credits from names you type. All three are free and need no server.
+
+- **Only public subscriptions can be seen**, and YouTube has no push notification, so the Studio checks about once a minute. Alerts are not instant, and the Studio tab must stay open.
+- **Existing subscribers do not alert.** The first check after you connect only records who is already subscribed.
+- **Test and sample data is always tagged.** The **Send test alert to OBS** button sends a made-up subscriber marked **TEST**, and the Studio preview shows entries marked **SAMPLE**. Real subscribers never carry a tag.
+- **Sign-in is optional, read-only and kept in memory.** Connecting YouTube asks Google for the `youtube.readonly` permission. The access token is never saved, put in a URL or sent to a server of ours; it ends when you reload or close the Studio, and **Disconnect YouTube** revokes it. The Alert tab shows which channel you signed in with, so you can confirm it before going live.
+- **Your OBS password is not saved either.** It lives in the tab's memory, so after a reload or when you close the Studio, type it and click **Connect** again. See the [privacy policy](privacy.html) and [docs/youtube-alerts.md](docs/youtube-alerts.md#security-and-privacy-tradeoffs) (this also covers an older saved password).
+- **Sign-in is currently limited to approved test users.** The Google app this project ships with is in Google's *Testing* status, so only Google accounts added as test users can sign in. If you host your own copy, use your own client ID (below).
+- **Names are shown on your stream.** The overlays show each new subscriber's public name, so viewers and recordings can see it.
+
+The shipped client ID is public and is the default in `src/config/youtubeAlerts.ts`. To use your own, create a **Web application** OAuth client in Google Cloud with your Studio's address as an authorized JavaScript origin, then put its ID in that file or set `VITE_YOUTUBE_CLIENT_ID` when building. Never add a client secret: this app is static and does not need one. Full setup, limits, error handling and security tradeoffs are in [docs/youtube-alerts.md](docs/youtube-alerts.md).
+
 ## Saving your work
 
 The Studio keeps a draft of each widget in your browser's local storage. Use **Export** to save the current widget as a JSON file and **Import** to load it again.
@@ -101,6 +118,8 @@ npm run build      # typecheck and build into dist/
 npm run preview    # serve the build
 ```
 
+To try YouTube alerts locally you can put `VITE_YOUTUBE_CLIENT_ID=<your client ID>` in `.env.local`, which git ignores. It is optional, since a default is built in. The tests use mocks and need no account, credentials or OBS.
+
 ### Layout
 
 | Path | Contents |
@@ -109,17 +128,18 @@ npm run preview    # serve the build
 | `studio.html`, `src/editor/` | The Studio |
 | `widget.html`, `src/widget/` | The overlay page that OBS loads |
 | `src/config/` | Defaults, presets and fonts |
-| `src/utils/` | URL encoding, input sanitizing and helpers |
+| `src/utils/` | URL encoding, input sanitizing, YouTube and OBS helpers |
+| `docs/` | Longer guides, such as [YouTube alerts](docs/youtube-alerts.md) |
 
 ## Deploy to GitHub Pages
 
-The workflow in `.github/workflows/deploy.yml` tests, builds and publishes the site on every push to `main`.
+The workflow in `.github/workflows/deploy.yml` tests, builds and publishes the site on every push to `main`. On pull requests it only tests and builds, so use a branch and a pull request to check a change before it goes live.
 
 1. Push this project to a GitHub repository on the `main` branch.
 2. In the repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Run the **Deploy to GitHub Pages** workflow from the **Actions** tab, or push again.
 
-The build uses relative paths, so `dist/` also works on other static hosts.
+The build uses relative paths, so `dist/` also works on other static hosts. For YouTube alerts, your deployed address must be an authorized JavaScript origin of the Google client ID in use.
 
 ## License
 

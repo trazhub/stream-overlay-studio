@@ -29,14 +29,16 @@
 
     <main class="mx-auto max-w-3xl px-5 pt-10 pb-6">
       <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Privacy Policy</h1>
-      <p class="mt-3 text-sm text-neutral-400">Last updated: December 3, 2026</p>
+      <p class="mt-3 text-sm text-neutral-400">Last updated: December 21, 2026</p>
 
       <div class="prose mt-8 space-y-6">
         <section>
           <h2>Summary</h2>
           <p>
-            VoxelOverlays has <strong>no user accounts, no analytics, no advertising trackers, and no tracking cookies</strong>.
-            Your overlay designs stay in your browser and inside the OBS URL you copy.
+            VoxelOverlays has <strong>no user accounts of its own, no analytics, no advertising trackers, and no tracking cookies</strong>.
+            Your overlay designs stay in your browser and inside the OBS URL you copy. Two optional features let you sign in
+            with another provider (Twitch, or Google for YouTube alerts). Those sign-ins happen directly between your browser and
+            that provider, and the access they give is not sent to us.
           </p>
         </section>
 
@@ -46,12 +48,35 @@
             The Studio uses your browser's local storage and session storage strictly to keep the app working:
           </p>
           <ul>
-            <li><strong>Overlay drafts:</strong> your widget settings and custom preview sizes.</li>
-            <li><strong>OBS WebSocket password (optional):</strong> saved locally if you connect live updates so you do not have to re-enter it each session. Clicking <strong>Disconnect</strong> deletes it immediately.</li>
+            <li><strong>Overlay drafts:</strong> your widget settings (including any text you type, such as announcements or credits names), custom preview sizes, and the random IDs that link a Studio overlay to its OBS source.</li>
+            <li><strong>OBS WebSocket password:</strong> if you connect live updates, it is kept only in the page's memory and is not saved. You type it again after reloading or closing the Studio. Earlier versions of the Studio saved this password in your browser's local storage. The current version does not read, use, change or delete that older entry, so it can still be present in your browser until you clear this site's data in your browser settings.</li>
             <li><strong>Twitch access token (optional):</strong> stored only in your browser when you sign in with Twitch. Clicking <strong>Disconnect Twitch</strong> revokes and deletes it.</li>
+            <li><strong>YouTube alerts (optional):</strong> the Google access token and the subscriber information it returns are kept in the page's memory only and are never stored. See <a class="link" href="#youtube-alerts">YouTube new-subscriber alerts</a>.</li>
             <li><strong>YouTube / Kick handle (optional):</strong> saved locally while automatic counting is turned on. Clicking <strong>Stop</strong> deletes it.</li>
           </ul>
           <p>You can remove all stored data at any time by clearing site data for this domain in your browser settings.</p>
+        </section>
+
+        <section id="youtube-alerts">
+          <h2>YouTube new-subscriber alerts (optional Google sign-in)</h2>
+          <p>
+            VoxelOverlays uses YouTube API Services for this feature. It is separate from automatic YouTube counting, which uses our relay and no sign-in (see below).
+            It stays off until you click <strong>Connect YouTube</strong> in the Studio's Alert tab and approve Google's consent screen.
+          </p>
+          <ul>
+            <li><strong>Permission requested:</strong> one Google permission, <code>https://www.googleapis.com/auth/youtube.readonly</code> (read-only access to your YouTube account). It cannot change or delete anything. It is the narrowest permission Google offers for reading a channel's subscribers, and it can in principle read more than we use. VoxelOverlays requests only the two items below.</li>
+            <li><strong>Data accessed:</strong> (1) your own channel's ID, name and handle, shown in the Studio so you can confirm which channel you signed in with; and (2) your channel's most recent public subscribers: each one's public channel ID and channel name, checked about once a minute while the Studio tab is open. YouTube lists only subscribers who made their subscriptions public. We do not access your videos, comments, analytics, email, messages or anything else.</li>
+            <li><strong>How it is used:</strong> only to show new-subscriber alerts and a recent-subscribers list on your stream, and to show which channel is signed in. It is not used for advertising, analytics or profiling, and it is not sold or shared.</li>
+            <li><strong>Where it goes:</strong> your browser talks directly to Google (<code>accounts.google.com</code> and <code>googleapis.com</code>). Nothing goes to our relay or to any server we run, so we never receive your token or your subscribers' information. Google's sign-in script loads only when you click Connect, and Google handles that request under the <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.</li>
+            <li><strong>Storage and retention:</strong> the access token is kept in the page's memory only. It is never written to local storage, session storage, cookies, URLs or logs, and it is not placed in the OBS link. It ends when you reload or close the Studio, when you click Disconnect, or when Google expires it (about an hour). Subscriber and channel details are held in memory in the Studio tab (to avoid repeat alerts) and, while shown, in the OBS Browser Source. We do not save them, and they are discarded when the tab or source reloads.</li>
+            <li><strong>Delivery to OBS and your audience:</strong> when a new subscriber is found, their public name and channel ID are sent over OBS's local WebSocket (<code>ws://127.0.0.1:4455</code>) to OBS on your computer. The overlays then show the <strong>name</strong> on your stream, so your viewers and any recording or replay can see it. OBS passes these events to every Browser Source in your OBS, so use only Browser Sources you trust. Test alerts use made-up names and are tagged TEST.</li>
+            <li><strong>Limits:</strong> only public subscriptions can be seen, and alerts are not instant because YouTube has no push notification.</li>
+            <li><strong>Revoking access:</strong> click <strong>Disconnect YouTube</strong> in the Studio, which asks Google to revoke the token, or revoke it at any time on <a class="link" href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener noreferrer">Google's security settings page</a>. Because we keep no copy of your token or subscriber data, there is nothing for us to delete. Clearing this site's data removes your saved designs.</li>
+          </ul>
+          <p>
+            Your use of YouTube features is also subject to the
+            <a class="link" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>.
+          </p>
         </section>
 
         <section>
@@ -67,10 +92,14 @@
           <p>Depending on which features you turn on, your browser or our relay contacts the following services:</p>
           <ul>
             <li>
-              <strong>YouTube Data API v3 (via our relay):</strong> When you enable YouTube counting, your public channel handle or ID is sent to our Cloudflare Worker relay, which queries YouTube for your public subscriber count. Counts are cached in memory for up to 4 minutes and are not saved to a database. Use of YouTube features is subject to the
+              <strong>YouTube Data API v3, public counts (via our relay, no sign-in):</strong> This is separate from YouTube alerts. When you enable YouTube counting, your public channel handle or ID is sent to our Cloudflare Worker relay, which queries YouTube for your public subscriber count. Counts are cached in memory for up to 4 minutes and are not saved to a database. Use of YouTube features is subject to the
               <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>
               and the
               <a class="link" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>.
+            </li>
+            <li>
+              <strong>Google sign-in and YouTube Data API, alerts (direct from your browser):</strong> Used only if you connect YouTube for new-subscriber alerts. It does not use our relay. Details, including what is accessed and how to revoke it, are in
+              <a class="link" href="#youtube-alerts">YouTube new-subscriber alerts</a>.
             </li>
             <li>
               <strong>Kick Public API (via our relay):</strong> When you enable Kick counting, your public Kick channel name is sent to our relay to fetch your public active subscriber count, cached in memory for up to 4 minutes.
@@ -83,7 +112,7 @@
               <strong>Google Fonts:</strong> Widgets load your chosen font directly from <code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code> with no referrer header.
             </li>
             <li>
-              <strong>OBS Studio (local):</strong> Live goal updates connect directly to <code>ws://127.0.0.1:4455</code> on your own computer. Neither your OBS password nor your updates leave your machine.
+              <strong>OBS Studio (local):</strong> Live goal updates and subscriber alerts connect directly to <code>ws://127.0.0.1:4455</code> on your own computer. Your OBS password stays in the page's memory and is sent only to OBS. Updates and alerts are not sent to us; they leave your computer only by appearing on your stream.
             </li>
             <li>
               <strong>Discord presence card (home page):</strong> The home page displays the creator's public Discord status badge via <code>lanyard.cnrad.dev</code> with <code>no-referrer</code>.
