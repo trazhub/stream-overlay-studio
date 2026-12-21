@@ -105,7 +105,7 @@ The shipped client ID is public and is the default in `src/config/youtubeAlerts.
 
 ## Desktop app (Windows)
 
-Prefer buttons to copy and paste? The **desktop app** is the same Studio in its own window, built in Rust. **Add to OBS** creates the Browser Source in your scene for you, your OBS password is kept in Windows Credential Manager so it is typed once, and it reconnects to OBS when it starts. Build it with `npm run desktop`. See [docs/desktop-app.md](docs/desktop-app.md) for setup, what is stored, and its limits. Google sign-in for YouTube alerts is not yet supported inside the app, so use the web Studio for that.
+Prefer buttons to copy and paste? The **desktop app** is the same Studio in its own window, built in Rust. **Add to OBS** creates the Browser Source in your scene for you, your OBS password is kept in Windows Credential Manager so it is typed once, and it reconnects to OBS when it starts. **[Download the first build](https://github.com/trazhub/stream-overlay-studio/releases/tag/desktop-v0.1.0)** (a pre-release: unsigned, Windows only), or build it yourself with `npm run desktop`. See [docs/desktop-app.md](docs/desktop-app.md) for setup, what is stored, and its limits. Google sign-in for YouTube alerts is not yet supported inside the app, so use the web Studio for that.
 
 ## Saving your work
 

@@ -12,6 +12,16 @@ The same Studio in its own window, with three conveniences that a web page canno
 
 Everything else in the Studio works as it does on the web, including test alerts, the events list and the credits roll.
 
+## Download
+
+Get the latest build from the [Releases page](https://github.com/trazhub/stream-overlay-studio/releases). Each file is built by GitHub Actions from this repository's source, and its SHA-256 checksum is in the release notes and in a `.sha256` file next to it. Check it before you run the file:
+
+```powershell
+Get-FileHash .\VoxelOverlays-0.1.0-windows-x64.exe -Algorithm SHA256
+```
+
+Releases are marked **pre-release** while the app is new. They are not code-signed, so Windows SmartScreen may warn the first time you run one.
+
 ## Add to OBS
 
 1. Connect OBS (OBS: Tools → WebSocket Server Settings, then enter the password once and click **Connect**).
