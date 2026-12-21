@@ -46,16 +46,18 @@ jobs:
             exit 1
           fi
 
+      # The app embeds the built Studio (dist/), and Rust will not even compile without it,
+      # so the web build has to come before every Rust step.
+      - name: Build the web Studio
+        run: npm run build
+
       - name: Test the Rust code
         shell: bash
         run: cargo test --release --lib --locked --manifest-path src-tauri/Cargo.toml
 
-      # The app embeds the built Studio, so the web build comes first.
       - name: Build the app
         shell: bash
-        run: |
-          npm run build
-          cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+        run: cargo build --release --locked --manifest-path src-tauri/Cargo.toml
 
       - name: Name the file and write its checksum
         shell: bash
