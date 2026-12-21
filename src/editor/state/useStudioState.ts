@@ -101,6 +101,8 @@ function savedState(): StudioState {
 function initialState(): StudioState {
   const state = savedState();
   state.configs.goal.liveId ??= newLiveId();
+  state.configs.alert.liveId ??= newLiveId();
+  state.configs.events.liveId ??= newLiveId();
   // Each goal needs its own ID, or both OBS sources would show the same one.
   if (!state.goal2.liveId || state.goal2.liveId === state.configs.goal.liveId) state.goal2.liveId = newLiveId();
   return state;
@@ -134,6 +136,15 @@ export function useStudioState() {
   const setConfig = useCallback(
     (next: WidgetConfig) =>
       setState((s) => {
+        if (next.type === 'alert') {
+          // A reset keeps the ID this alert's OBS source uses, unless an import brings its own.
+          const liveId = next.liveId ?? s.configs.alert.liveId;
+          return { ...s, activeType: 'alert', configs: { ...s.configs, alert: { ...next, liveId } } };
+        }
+        if (next.type === 'events') {
+          const liveId = next.liveId ?? s.configs.events.liveId;
+          return { ...s, activeType: 'events', configs: { ...s.configs, events: { ...next, liveId } } };
+        }
         if (next.type !== 'goal') {
           return { ...s, activeType: next.type, configs: { ...s.configs, [next.type]: next } };
         }
@@ -204,6 +215,11 @@ export function useStudioState() {
   return {
     config,
     goals,
+    // Alerts go to every overlay that shows them.
+    alertLiveIds: useMemo(
+      () => [state.configs.alert.liveId, state.configs.events.liveId].filter((id): id is string => Boolean(id)),
+      [state.configs.alert.liveId, state.configs.events.liveId],
+    ),
     goalSlot: state.goalSlot,
     setGoalSlot,
     goalSources: state.goalSources,

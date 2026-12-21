@@ -20,6 +20,31 @@ describe('connectObs', () => {
     expect(() => conn.close()).not.toThrow();
   });
 
+  it('reports whether an event was actually sent to OBS', () => {
+    const sent: string[] = [];
+    let instance!: { onmessage: (e: { data: unknown }) => Promise<void> };
+    vi.stubGlobal(
+      'WebSocket',
+      class {
+        static OPEN = 1;
+        readyState = 1;
+        close = vi.fn();
+        send = (text: string) => sent.push(text);
+        onmessage: unknown;
+        constructor() {
+          instance = this as never;
+        }
+      },
+    );
+    const conn = connectObs('', { onReady: vi.fn(), onError: vi.fn() });
+    expect(conn.emit('e', { a: 'b' })).toBe(false); // not identified yet
+    void instance.onmessage({ data: JSON.stringify({ op: 2, d: {} }) });
+    expect(conn.emit('e', { a: 'b' })).toBe(true);
+    expect(sent).toHaveLength(1);
+    conn.close();
+    expect(conn.emit('e', {})).toBe(false);
+  });
+
   it('ignores malformed JSON frames without crashing', async () => {
     let instance: { onmessage?: (e: { data: unknown }) => Promise<void>; close: () => void } | null = null;
     vi.stubGlobal(

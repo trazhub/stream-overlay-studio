@@ -28,10 +28,11 @@ const PAGE_CSP: Record<string, string> = {
   ].join('; '),
   'studio.html': [
     "default-src 'self'",
-    "script-src 'self'",
-    "style-src 'self' 'unsafe-inline'",
+    // Google's sign-in script, loaded only when the user connects YouTube for subscriber alerts.
+    "script-src 'self' https://accounts.google.com/gsi/client",
+    "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     "img-src 'self' data:",
-    "frame-src 'self'",
+    "frame-src 'self' https://accounts.google.com/gsi/",
     "connect-src 'self' https: ws://127.0.0.1:4455",
     "object-src 'none'",
     "base-uri 'self'",

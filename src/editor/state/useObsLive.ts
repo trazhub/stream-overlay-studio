@@ -3,7 +3,6 @@ import type { GoalConfig } from '../../types/widget';
 import { LIVE_EVENT } from '../../utils/liveGoal';
 import { connectObs, type ObsConnection } from '../../utils/obsSocket';
 
-const PASSWORD_KEY = 'overlay-studio:obs-password';
 /** Re-sent regularly so a reloaded or newly shown source catches up. */
 const RESEND_MS = 3000;
 
@@ -14,21 +13,16 @@ export interface ObsLive {
   error: string;
   connect: (password: string) => void;
   disconnect: () => void;
-}
-
-function savedPassword(): string | null {
-  try {
-    return localStorage.getItem(PASSWORD_KEY);
-  } catch {
-    return null;
-  }
+  /** Raises a window event in every OBS Browser Source. False if OBS is not connected. */
+  emit: (eventName: string, eventData: Record<string, string>) => boolean;
 }
 
 export function useObsLive(goals: readonly GoalConfig[]): ObsLive {
-  // A saved password means the user connected before and has not disconnected.
-  const [password, setPassword] = useState(savedPassword);
+  // The password lives only in this component's memory, so it ends with the tab. It is never saved,
+  // and nothing from an earlier visit is read: after a reload the user types it again.
+  const [password, setPassword] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState<ObsStatus>(password === null ? 'off' : 'connecting');
+  const [status, setStatus] = useState<ObsStatus>('off');
   const [error, setError] = useState('');
   const connection = useRef<ObsConnection | null>(null);
 
@@ -39,11 +33,6 @@ export function useObsLive(goals: readonly GoalConfig[]): ObsLive {
       onReady: () => {
         setStatus('connected');
         setError('');
-        try {
-          localStorage.setItem(PASSWORD_KEY, password);
-        } catch {
-          // Not remembered: the user types it again next time.
-        }
       },
       onError: (message, retry) => {
         setStatus('error');
@@ -82,15 +71,15 @@ export function useObsLive(goals: readonly GoalConfig[]): ObsLive {
   }, []);
 
   const disconnect = useCallback(() => {
-    try {
-      localStorage.removeItem(PASSWORD_KEY);
-    } catch {
-      // Nothing stored.
-    }
     setPassword(null);
     setStatus('off');
     setError('');
   }, []);
 
-  return { status, error, connect, disconnect };
+  const emit = useCallback(
+    (eventName: string, eventData: Record<string, string>) => connection.current?.emit(eventName, eventData) ?? false,
+    [],
+  );
+
+  return { status, error, connect, disconnect, emit };
 }

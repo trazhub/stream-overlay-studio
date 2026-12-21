@@ -5,6 +5,9 @@ import { fontStack, loadFont } from '../utils/loadFont';
 import { isPreviewMessage, PREVIEW_CHANNEL } from '../utils/previewProtocol';
 import { sanitizeConfig } from '../utils/sanitize';
 import { decodeConfig } from '../utils/urlState';
+import { AlertWidget } from './widgets/AlertWidget';
+import { CreditsWidget } from './widgets/CreditsWidget';
+import { EventsWidget } from './widgets/EventsWidget';
 import { CountdownWidget } from './widgets/CountdownWidget';
 import { GoalWidget } from './widgets/GoalWidget';
 import { SocialWidget } from './widgets/SocialWidget';
@@ -58,6 +61,12 @@ function Widget({ config }: { config: WidgetConfig }) {
       return <GoalWidget config={config} />;
     case 'ticker':
       return <TickerWidget config={config} />;
+    case 'alert':
+      return <AlertWidget config={config} />;
+    case 'events':
+      return <EventsWidget config={config} />;
+    case 'credits':
+      return <CreditsWidget config={config} />;
   }
 }
 

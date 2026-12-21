@@ -1,5 +1,6 @@
 import { defaultConfig } from '../config/defaults';
 import {
+  ALERT_CORNERS,
   BAR_STYLES,
   BOX_STYLES,
   FONT_FAMILIES,
@@ -14,6 +15,7 @@ import {
   TEXT_EFFECTS,
   WIDGET_TYPES,
   type CountdownTimer,
+  type CreditSection,
   type SocialItem,
   type Theme,
   type TickerSeparator,
@@ -21,7 +23,7 @@ import {
   type WidgetConfig,
 } from '../types/widget';
 
-export const LIMITS = { items: 12, messages: 20, shortText: 80, longText: 240 } as const;
+export const LIMITS = { items: 12, messages: 20, shortText: 80, longText: 240, creditNames: 50 } as const;
 
 type Dict = Record<string, unknown>;
 
@@ -101,12 +103,24 @@ function messages(input: unknown, d: string[]): string[] {
     .map((m) => m.slice(0, LIMITS.longText));
 }
 
+function creditSections(input: unknown, d: CreditSection[]): CreditSection[] {
+  if (!Array.isArray(input)) return d;
+  return input.slice(0, LIMITS.items).map((raw) => {
+    const o = dict(raw);
+    const names = Array.isArray(o.names) ? o.names.filter((n): n is string => typeof n === 'string') : [];
+    return { heading: str(o.heading, ''), names: names.slice(0, LIMITS.creditNames).map((n) => n.slice(0, 60)) };
+  });
+}
+
 function separator(input: unknown, d: TickerSeparator): TickerSeparator {
   const o = dict(input);
   if (o.kind === 'text') return { kind: 'text', value: str(o.value, '•', 12) };
   if (o.kind === 'icon') return { kind: 'icon', icon: oneOf(o.icon, SEPARATOR_ICONS, 'dot') };
   return d;
 }
+
+const liveIdField = (v: unknown): { liveId?: string } =>
+  typeof v === 'string' && /^[a-z0-9-]{1,40}$/i.test(v) ? { liveId: v } : {};
 
 /** Turns any value into a valid config, defaulting each bad or missing field on its own. */
 export function sanitizeConfig(input: unknown): WidgetConfig {
@@ -145,12 +159,11 @@ export function sanitizeConfig(input: unknown): WidgetConfig {
     }
     case 'goal': {
       const d = defaultConfig(type);
-      const liveId = typeof o.liveId === 'string' && /^[a-z0-9-]{1,40}$/i.test(o.liveId) ? o.liveId : null;
       return {
         v: 1,
         type,
         ...style(d),
-        ...(liveId ? { liveId } : {}),
+        ...liveIdField(o.liveId),
         title: str(o.title, d.title),
         current: num(o.current, d.current, 0, 1e12),
         target: num(o.target, d.target, 1, 1e12),
@@ -175,6 +188,44 @@ export function sanitizeConfig(input: unknown): WidgetConfig {
           enabled: bool(badge.enabled, d.badge.enabled),
           text: str(badge.text, d.badge.text, 24),
         },
+      };
+    }
+    case 'events': {
+      const d = defaultConfig(type);
+      return {
+        v: 1,
+        type,
+        ...style(d),
+        ...liveIdField(o.liveId),
+        title: str(o.title, d.title),
+        maxItems: Math.round(num(o.maxItems, d.maxItems, 1, 10)),
+      };
+    }
+    case 'credits': {
+      const d = defaultConfig(type);
+      return {
+        v: 1,
+        type,
+        ...style(d),
+        title: str(o.title, d.title),
+        sections: creditSections(o.sections, d.sections),
+        speed: num(o.speed, d.speed, 10, 300),
+        loop: bool(o.loop, d.loop),
+      };
+    }
+    case 'alert': {
+      const d = defaultConfig(type);
+      return {
+        v: 1,
+        type,
+        ...style(d),
+        ...liveIdField(o.liveId),
+        corner: oneOf(o.corner, ALERT_CORNERS, d.corner),
+        headline: str(o.headline, d.headline),
+        holdSeconds: num(o.holdSeconds, d.holdSeconds, 1, 30),
+        transition: oneOf(o.transition, SOCIAL_TRANSITIONS, d.transition),
+        transitionMs: num(o.transitionMs, d.transitionMs, 100, 2000),
+        margin: num(o.margin, d.margin, 0, 400),
       };
     }
   }

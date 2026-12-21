@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = 1 as const;
 
-export const WIDGET_TYPES = ['countdown', 'social', 'goal', 'ticker'] as const;
+export const WIDGET_TYPES = ['countdown', 'social', 'goal', 'ticker', 'alert', 'events', 'credits'] as const;
 export type WidgetType = (typeof WIDGET_TYPES)[number];
 
 export const PRESET_IDS = [
@@ -167,5 +167,51 @@ export interface TickerConfig extends BaseConfig<'ticker'> {
   badge: { enabled: boolean; text: string };
 }
 
-export type WidgetConfig = CountdownConfig | SocialConfig | GoalConfig | TickerConfig;
+export const ALERT_CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
+export type AlertCorner = (typeof ALERT_CORNERS)[number];
+
+export interface AlertConfig extends BaseConfig<'alert'> {
+  /** Identifies which OBS source receives this alert. */
+  liveId?: string;
+  corner: AlertCorner;
+  headline: string;
+  /** Seconds each alert stays on screen. */
+  holdSeconds: number;
+  transition: SocialTransition;
+  transitionMs: number;
+  /** Distance from the canvas edge in px. */
+  margin: number;
+}
+
+/** A list of the most recent alerts. Live entries come from the Studio; test entries are tagged. */
+export interface EventsConfig extends BaseConfig<'events'> {
+  /** Identifies which OBS source receives these events. */
+  liveId?: string;
+  title: string;
+  /** How many entries are shown. */
+  maxItems: number;
+}
+
+export interface CreditSection {
+  heading: string;
+  names: string[];
+}
+
+/** End-of-stream credits, typed in by hand. No account or live data is involved. */
+export interface CreditsConfig extends BaseConfig<'credits'> {
+  title: string;
+  sections: CreditSection[];
+  /** Pixels per second. */
+  speed: number;
+  loop: boolean;
+}
+
+export type WidgetConfig =
+  | CountdownConfig
+  | SocialConfig
+  | GoalConfig
+  | TickerConfig
+  | AlertConfig
+  | EventsConfig
+  | CreditsConfig;
 export type ConfigOf<T extends WidgetType> = Extract<WidgetConfig, { type: T }>;

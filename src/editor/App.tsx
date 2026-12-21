@@ -4,6 +4,7 @@ import { PreviewStage } from './components/PreviewStage';
 import { Sidebar } from './components/Sidebar';
 import { Toast } from './components/Toast';
 import { useObsLive } from './state/useObsLive';
+import { useSubscriberAlerts } from './state/useSubscriberAlerts';
 import { useRelayCount } from './state/useRelayCount';
 import { useStudioState } from './state/useStudioState';
 import { useTwitchCount } from './state/useTwitchCount';
@@ -11,6 +12,7 @@ import { useTwitchCount } from './state/useTwitchCount';
 export function App() {
   const studio = useStudioState();
   const live = useObsLive(studio.goals);
+  const alerts = useSubscriberAlerts(studio.alertLiveIds, live.emit);
   const youtube = useRelayCount('youtube');
   const kick = useRelayCount('kick');
   const twitch = useTwitchCount();
@@ -49,6 +51,7 @@ export function App() {
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <Sidebar
           live={live}
+          alerts={alerts}
           youtube={youtube}
           kick={kick}
           twitch={twitch}

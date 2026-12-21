@@ -14,7 +14,8 @@ export async function obsAuth(password: string, salt: string, challenge: string)
 
 export interface ObsConnection {
   /** Raises a window event in every OBS Browser Source. */
-  emit: (eventName: string, eventData: Record<string, string>) => void;
+  /** Returns false when the event could not be handed to OBS, for example while disconnected. */
+  emit: (eventName: string, eventData: Record<string, string>) => boolean;
   close: () => void;
 }
 
@@ -35,18 +36,20 @@ export function connectObs(password: string, { onReady, onError }: Handlers): Ob
       'Your browser blocked the local connection to OBS. Allow local network access for this site and try again.',
       false,
     );
-    return { emit() {}, close() {} };
+    return { emit: () => false, close() {} };
   }
 
   let ready = false;
   let closed = false;
   let requests = 0;
-  const send = (op: number, d: object) => {
-    if (closed || socket.readyState !== WebSocket.OPEN) return;
+  const send = (op: number, d: object): boolean => {
+    if (closed || socket.readyState !== WebSocket.OPEN) return false;
     try {
       socket.send(JSON.stringify({ op, d }));
+      return true;
     } catch {
       // Closing or interrupted socket: onclose handles reporting/retrying.
+      return false;
     }
   };
 
@@ -96,8 +99,8 @@ export function connectObs(password: string, { onReady, onError }: Handlers): Ob
 
   return {
     emit(eventName, eventData) {
-      if (!ready || socket.readyState !== WebSocket.OPEN) return;
-      send(6, {
+      if (!ready || socket.readyState !== WebSocket.OPEN) return false;
+      return send(6, {
         requestType: 'CallVendorRequest',
         requestId: String(++requests),
         requestData: {
@@ -109,6 +112,7 @@ export function connectObs(password: string, { onReady, onError }: Handlers): Ob
     },
     close() {
       closed = true;
+      ready = false;
       socket.close();
     },
   };

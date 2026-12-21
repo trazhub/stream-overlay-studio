@@ -52,6 +52,37 @@ const FACTORIES: { [T in WidgetType]: () => ConfigOf<T> } = {
     separator: { kind: 'icon', icon: 'diamond' },
     badge: { enabled: true, text: 'LIVE' },
   }),
+  alert: () => ({
+    v: 1,
+    type: 'alert',
+    ...baseStyle(28),
+    corner: 'top-right',
+    headline: 'New subscriber',
+    holdSeconds: 6,
+    transition: 'slide',
+    transitionMs: 450,
+    margin: 40,
+  }),
+  events: () => ({
+    v: 1,
+    type: 'events',
+    ...baseStyle(22),
+    title: 'Recent events',
+    maxItems: 5,
+  }),
+  credits: () => ({
+    v: 1,
+    type: 'credits',
+    ...baseStyle(26),
+    title: 'Thanks for watching',
+    sections: [
+      { heading: 'Top supporters', names: ['Name one', 'Name two', 'Name three'] },
+      { heading: 'Moderators', names: ['Mod one', 'Mod two'] },
+      { heading: 'Special thanks', names: ['Everyone who dropped by'] },
+    ],
+    speed: 60,
+    loop: false,
+  }),
 };
 
 export function defaultConfig<T extends WidgetType>(type: T): ConfigOf<T> {
@@ -79,5 +110,12 @@ export function recommendedSize(config: WidgetConfig): Size {
       return size(30, 9);
     case 'ticker':
       return { width: 1920, height: roundUp(3.4 * em) };
+    case 'alert':
+      // A full canvas, so the chosen corner is a corner of the stream.
+      return { width: 1920, height: 1080 };
+    case 'events':
+      return size(20, 3.4 + config.maxItems * 2.6);
+    case 'credits':
+      return { width: roundUp(24 * em), height: 1080 };
   }
 }

@@ -1,4 +1,4 @@
-import { AtSign, Megaphone, Target, Timer } from 'lucide-react';
+import { AtSign, BellRing, Clapperboard, List, Megaphone, Target, Timer } from 'lucide-react';
 import { WIDGET_TYPES, type WidgetType } from '../../types/widget';
 
 const TABS = {
@@ -6,6 +6,9 @@ const TABS = {
   social: { label: 'Social', Icon: AtSign },
   goal: { label: 'Goal', Icon: Target },
   ticker: { label: 'Ticker', Icon: Megaphone },
+  alert: { label: 'Alert', Icon: BellRing },
+  events: { label: 'Events', Icon: List },
+  credits: { label: 'Credits', Icon: Clapperboard },
 } as const;
 
 export function WidgetTabs({ active, onSelect }: { active: WidgetType; onSelect: (type: WidgetType) => void }) {

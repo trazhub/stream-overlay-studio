@@ -158,32 +158,32 @@ body {
 }
 
 /* Text effects, on the large text only so small labels stay readable. */
-.text-gradient :is(.countdown-time, .countdown-end, .goal-title, .goal-percent, .social-handle, .ticker-item) {
+.text-gradient :is(.countdown-time, .countdown-end, .goal-title, .goal-percent, .social-handle, .ticker-item, .alert-name, .events-name, .credits-title) {
   background: linear-gradient(90deg, var(--accent), var(--accent2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.text-glow :is(.countdown-time, .countdown-end, .goal-title, .goal-percent, .social-handle, .ticker-item) {
+.text-glow :is(.countdown-time, .countdown-end, .goal-title, .goal-percent, .social-handle, .ticker-item, .alert-name, .events-name, .credits-title) {
   text-shadow:
     0 0 0.08em var(--text),
     0 0 0.3em var(--accent),
     0 0 0.7em var(--accent);
 }
 
-.text-3d :is(.countdown-time, .countdown-end, .goal-title, .goal-percent, .social-handle, .ticker-item) {
+.text-3d :is(.countdown-time, .countdown-end, .goal-title, .goal-percent, .social-handle, .ticker-item, .alert-name, .events-name, .credits-title) {
   text-shadow:
     0.04em 0.04em 0 var(--accent2),
     0.08em 0.08em 0 color-mix(in srgb, var(--accent2) 55%, #000);
 }
 
 /* Give glows and 3D shadows breathing room inside ellipsis-clipped labels. */
-.text-glow :is(.social-handle, .goal-title) {
+.text-glow :is(.social-handle, .goal-title, .alert-name) {
   padding: 0.4em 0.5em;
   margin: -0.4em -0.5em;
 }
-.text-3d :is(.social-handle, .goal-title) {
+.text-3d :is(.social-handle, .goal-title, .alert-name) {
   padding: 0.15em 0.2em;
   margin: -0.15em -0.2em;
 }
@@ -409,6 +409,49 @@ body {
   animation-name: pop-out;
 }
 
+/* Alert */
+.alert-slot {
+  position: absolute;
+  max-width: calc(100% - 2 * var(--alert-margin));
+}
+.alert-top-left {
+  top: var(--alert-margin);
+  left: var(--alert-margin);
+}
+.alert-top-right {
+  top: var(--alert-margin);
+  right: var(--alert-margin);
+}
+.alert-bottom-left {
+  bottom: var(--alert-margin);
+  left: var(--alert-margin);
+}
+.alert-bottom-right {
+  bottom: var(--alert-margin);
+  right: var(--alert-margin);
+}
+.alert-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  min-width: 11em;
+  max-width: 100%;
+  padding: 0.8em 1.4em;
+}
+.alert-headline {
+  font-size: 0.6em;
+  opacity: 0.75;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.alert-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--accent);
+  font-size: 1.3em;
+}
+
 /* Goal */
 .goal {
   width: 28em;
@@ -572,4 +615,145 @@ body {
     transform: scale(0.6);
     opacity: 0;
   }
+}
+
+/* Events */
+/* The panel fills the source and the name column shrinks, so nothing can run past the frame. */
+.events-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 0.5em;
+}
+.events {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7em 1.1em;
+}
+.events-title {
+  margin-bottom: 0.45em;
+  overflow: hidden;
+  font-size: 0.7em;
+  letter-spacing: 0.12em;
+  opacity: 0.75;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.events-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name tag'
+    'kind kind';
+  align-items: center;
+  column-gap: 0.6em;
+  min-width: 0;
+}
+.events-kind {
+  grid-area: kind;
+  overflow: hidden;
+  font-size: 0.65em;
+  opacity: 0.7;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.events-name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--accent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The tag that separates test and sample entries from real ones. */
+.events-tag {
+  grid-area: tag;
+  padding: 0.05em 0.45em;
+  border: 1px solid currentColor;
+  border-radius: 0.3em;
+  font-size: 0.6em;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+/* Credits */
+.credits-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.credits-roll {
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+.credits-roll-a {
+  animation-name: credits-roll-a;
+}
+.credits-roll-b {
+  animation-name: credits-roll-b;
+}
+.credits-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6em;
+  padding: 0 1em;
+  text-align: center;
+  text-shadow: 0 0.08em 0.3em rgba(0, 0, 0, 0.65);
+}
+.credits-title {
+  color: var(--accent);
+  font-size: 1.6em;
+}
+.credits-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+.credits-heading {
+  margin: 0 0 0.2em;
+  color: var(--accent);
+  font-size: 0.8em;
+  font-weight: inherit;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+@keyframes credits-roll-a {
+  from {
+    transform: translate3d(0, var(--credits-start), 0);
+  }
+  to {
+    transform: translate3d(0, var(--credits-end), 0);
+  }
+}
+
+@keyframes credits-roll-b {
+  from {
+    transform: translate3d(0, var(--credits-start), 0);
+  }
+  to {
+    transform: translate3d(0, var(--credits-end), 0);
+  }
+}
+.alert-tag {
+  align-self: flex-start;
+  margin-left: 0;
+}
+
+/* A slanted panel is skewed about its centre, so its corners reach out by about 9% of its height. */
+.box-slanted .events-wrap {
+  padding-inline: calc(0.5em + 0.3em + 0.22em * var(--rows, 5));
 }
