@@ -46,6 +46,15 @@ It is deliberately careful:
 - **Disconnect and forget the password**, or unticking Remember, deletes it. You can also remove it yourself: open Windows' Credential Manager → Windows Credentials, and delete the entry whose name contains `VoxelOverlays`.
 - The password is not the same as the Google sign-in. The YouTube access token is **not** saved by the app. It stays in memory only, as on the web.
 
+## System tray
+
+The app puts an icon in the Windows notification area (it may be under the **^** overflow arrow). **Closing the window with the X hides it to the tray instead of quitting**, so your OBS connection and YouTube alerts keep running. Left-click the icon to bring the window back, or right-click it for **Open VoxelOverlays** and **Quit**. Use **Quit** to really exit.
+
+Things to know:
+- The OBS password and the Google token are still held in memory only; hiding the window does not clear them, and quitting does.
+- Starting the app a second time opens a second copy (there is no single-instance lock yet), so open the existing one from the tray instead.
+- Whether Windows slows a hidden window enough to delay alerts over a long session has not been measured.
+
 ## Google sign-in in your browser
 
 **Connect YouTube** opens your computer's default browser on a page of the public site (`https://studio.voxelport.in/desktop-signin.html`). You sign in with Google there, in a browser you already trust and are signed in to. Then the page hands the result back to the app, which is waiting on your own computer.

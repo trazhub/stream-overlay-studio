@@ -10,7 +10,9 @@ pub mod signin;
 pub mod update;
 
 use keyring::Entry;
-use tauri::{Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 /// Name the secrets are filed under in Windows Credential Manager.
 const SERVICE: &str = "VoxelOverlays";
@@ -163,6 +165,61 @@ async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+/// What a tray menu entry does. Only the two ids below are ever acted on.
+#[derive(Debug, PartialEq, Eq)]
+pub enum TrayChoice {
+    Open,
+    Quit,
+}
+
+/// Maps a tray menu id to its action. Anything unknown does nothing.
+pub fn tray_choice(id: &str) -> Option<TrayChoice> {
+    match id {
+        "open" => Some(TrayChoice::Open),
+        "quit" => Some(TrayChoice::Quit),
+        _ => None,
+    }
+}
+
+/// The Studio window hides to the tray instead of quitting, so OBS alerts keep running. Quit is in the tray menu.
+pub fn hides_to_tray(window_label: &str) -> bool {
+    window_label == "main"
+}
+
+fn show_main_window(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
+fn add_tray(app: &AppHandle) -> tauri::Result<()> {
+    let open = MenuItem::with_id(app, "open", "Open VoxelOverlays", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&open, &quit])?;
+    let mut tray = TrayIconBuilder::with_id("voxeloverlays")
+        .tooltip("VoxelOverlays")
+        .menu(&menu)
+        // Left click opens the window; the menu is on right click.
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match tray_choice(event.id().as_ref()) {
+            Some(TrayChoice::Open) => show_main_window(app),
+            Some(TrayChoice::Quit) => app.exit(0),
+            None => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                show_main_window(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        tray = tray.icon(icon.clone());
+    }
+    tray.build(app)?;
+    Ok(())
+}
+
 pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
@@ -189,7 +246,16 @@ pub fn run() {
                 .use_https_scheme(true)
                 .on_navigation(allow_navigation)
                 .build()?;
+            add_tray(app.handle())?;
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if hides_to_tray(window.label()) {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
         })
         .run(tauri::generate_context!())
         .expect("VoxelOverlays could not start");
@@ -198,6 +264,23 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tray_menu_ids_map_to_actions() {
+        assert_eq!(tray_choice("open"), Some(TrayChoice::Open));
+        assert_eq!(tray_choice("quit"), Some(TrayChoice::Quit));
+        for other in ["", "OPEN", "open ", "exit", "quit;"] {
+            assert_eq!(tray_choice(other), None, "{other:?} must do nothing");
+        }
+    }
+
+    #[test]
+    fn only_the_main_window_hides_to_the_tray() {
+        assert!(hides_to_tray("main"));
+        assert!(!hides_to_tray("other"));
+        assert!(!hides_to_tray(""));
+    }
+
     use keyring::{mock, set_default_credential_builder};
 
     fn mock_entry(name: &str) -> Entry {
