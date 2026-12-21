@@ -24,6 +24,7 @@ Design animated stream overlays in the browser and add them to OBS as a Browser 
 
 Things to know:
 
+- **Skip the copy and paste** with **Add to OBS** (connect OBS first). It creates or updates the Browser Source for you.
 - **Changes need a new URL.** After editing an overlay, copy the URL again and replace the one in OBS. The goal widget can instead [update live](#update-a-goal-live).
 - **Duration countdowns restart** each time OBS reloads the source. Use a target date and time to avoid that.
 - **Local URLs only work while the local server runs.** For overlays you rely on, use a deployed copy of the Studio.
@@ -102,6 +103,10 @@ The **Alert** tab shows a themed alert in a corner of your stream when someone n
 
 The shipped client ID is public and is the default in `src/config/youtubeAlerts.ts`. To use your own, create a **Web application** OAuth client in Google Cloud with your Studio's address as an authorized JavaScript origin, then put its ID in that file or set `VITE_YOUTUBE_CLIENT_ID` when building. Never add a client secret: this app is static and does not need one. Full setup, limits, error handling and security tradeoffs are in [docs/youtube-alerts.md](docs/youtube-alerts.md).
 
+## Desktop app (Windows)
+
+Prefer buttons to copy and paste? The **desktop app** is the same Studio in its own window, built in Rust. **Add to OBS** creates the Browser Source in your scene for you, your OBS password is kept in Windows Credential Manager so it is typed once, and it reconnects to OBS when it starts. Build it with `npm run desktop`. See [docs/desktop-app.md](docs/desktop-app.md) for setup, what is stored, and its limits. Google sign-in for YouTube alerts is not yet supported inside the app, so use the web Studio for that.
+
 ## Saving your work
 
 The Studio keeps a draft of each widget in your browser's local storage. Use **Export** to save the current widget as a JSON file and **Import** to load it again.
@@ -116,6 +121,7 @@ npm run dev        # local development server
 npm test           # unit tests
 npm run build      # typecheck and build into dist/
 npm run preview    # serve the build
+npm run desktop    # build and start the Windows desktop app (needs Rust)
 ```
 
 To try YouTube alerts locally you can put `VITE_YOUTUBE_CLIENT_ID=<your client ID>` in `.env.local`, which git ignores. It is optional, since a default is built in. The tests use mocks and need no account, credentials or OBS.
@@ -128,6 +134,7 @@ To try YouTube alerts locally you can put `VITE_YOUTUBE_CLIENT_ID=<your client I
 | `studio.html`, `src/editor/` | The Studio |
 | `widget.html`, `src/widget/` | The overlay page that OBS loads |
 | `src/config/` | Defaults, presets and fonts |
+| `src-tauri/` | The Windows desktop app (Rust) |
 | `src/utils/` | URL encoding, input sanitizing, YouTube and OBS helpers |
 | `docs/` | Longer guides, such as [YouTube alerts](docs/youtube-alerts.md) |
 
