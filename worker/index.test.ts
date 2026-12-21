@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import relay, { __resetWorkerStateForTests } from './index';
 
@@ -194,5 +195,34 @@ describe('YouTube relay', () => {
     const body = await (await ask('@broken')).text();
     expect(body).toContain('Could not reach the platform');
     expect(body).not.toContain('SECRET');
+  });
+});
+
+describe('deployed origin list (worker/wrangler.toml)', () => {
+  // The relay refuses any website that is not listed, and the browser then reports "Could not reach the relay".
+  // The desktop app runs at https://tauri.localhost, so it has to be listed or its counts silently fail.
+  const configured = () => {
+    const toml = readFileSync(new URL('./wrangler.toml', import.meta.url), 'utf8');
+    const line = /^ALLOWED_ORIGIN\s*=\s*"([^"]*)"/m.exec(toml)?.[1] ?? '';
+    return line.split(',').map((o) => o.trim()).filter(Boolean);
+  };
+
+  it.each([
+    ['the web Studio', 'https://studio.voxelport.in'],
+    ['the desktop app', 'https://tauri.localhost'],
+  ])('lets %s use the relay', async (_name, origin) => {
+    const deployed = { YOUTUBE_API_KEY: 'SECRET', ALLOWED_ORIGIN: configured().join(',') };
+    expect(configured()).toContain(origin);
+    youtube({ items: [{ statistics: { subscriberCount: '1200' } }] });
+    const response = await ask('@someone', origin, deployed);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(origin);
+  });
+
+  it('still refuses a website that is not listed', async () => {
+    const deployed = { YOUTUBE_API_KEY: 'SECRET', ALLOWED_ORIGIN: configured().join(',') };
+    youtube({ items: [{ statistics: { subscriberCount: '1' } }] });
+    expect((await ask('@someone', 'https://evil.example', deployed)).status).toBe(403);
+    expect((await ask('@someone', 'http://tauri.localhost', deployed)).status).toBe(403);
   });
 });

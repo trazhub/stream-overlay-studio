@@ -10,4 +10,5 @@ preview_urls = false
 
 [vars]
 # The websites allowed to call the relay from a browser, separated by commas.
-ALLOWED_ORIGIN = "https://studio.voxelport.in,https://trazhub.github.io"
+# https://tauri.localhost is where the Windows desktop app runs (src-tauri/).
+ALLOWED_ORIGIN = "https://studio.voxelport.in,https://trazhub.github.io,https://tauri.localhost"
