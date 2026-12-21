@@ -50,6 +50,18 @@ const PAGE_CSP: Record<string, string> = {
     "base-uri 'self'",
     "form-action 'none'",
   ].join('; '),
+  // The page the desktop app opens in the browser. It may post only to the app, on this computer.
+  'desktop-signin.html': [
+    "default-src 'self'",
+    "script-src 'self' https://accounts.google.com/gsi/client",
+    "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+    "img-src 'self' data:",
+    "frame-src https://accounts.google.com/gsi/",
+    "connect-src 'self' https://accounts.google.com/gsi/",
+    "form-action http://127.0.0.1:*",
+    "object-src 'none'",
+    "base-uri 'self'",
+  ].join('; '),
   'status.html': [
     "default-src 'self'",
     "script-src 'self'",
@@ -100,6 +112,7 @@ export default defineConfig({
         studio: resolve(import.meta.dirname, 'studio.html'),
         widget: resolve(import.meta.dirname, 'widget.html'),
         status: resolve(import.meta.dirname, 'status.html'),
+        desktopSignin: resolve(import.meta.dirname, 'desktop-signin.html'),
         privacy: resolve(import.meta.dirname, 'privacy.html'),
         terms: resolve(import.meta.dirname, 'terms.html'),
       },

@@ -7,9 +7,10 @@ import { AlertPanel } from './AlertPanel';
 
 const obs: ObsLive = { status: 'off', error: '', connect: vi.fn(), disconnect: vi.fn(), emit: () => false, request: vi.fn(async () => ({})), desktop: null };
 
-function render(identity: IdentityView, expected = '') {
+function render(identity: IdentityView, expected = '', extra: Partial<SubscriberAlerts> = {}) {
   const alerts: SubscriberAlerts = {
     configured: true,
+    viaBrowser: false,
     status: 'watching',
     error: '',
     checkedAt: null,
@@ -21,6 +22,7 @@ function render(identity: IdentityView, expected = '') {
     connect: vi.fn(),
     disconnect: vi.fn(),
     sendTest: () => false,
+    ...extra,
   };
   return renderToString(<AlertPanel alerts={alerts} obs={obs} />);
 }
@@ -72,5 +74,26 @@ describe('signed-in channel indicator', () => {
     const html = render(done({ kind: 'ok', channel: { ...channel, title: '<img src=x onerror=alert(1)>' } }));
     expect(html).not.toContain('<img src=x');
     expect(html).toContain('&lt;img');
+  });
+});
+
+describe('sign-in wording', () => {
+  const idle: IdentityView = { state: 'idle' };
+
+  it('tells desktop users that the browser will open, and what to do there', () => {
+    const waiting = render(idle, '', { viaBrowser: true, status: 'connecting' });
+    expect(waiting).toContain('Finish signing in in your browser');
+    expect(waiting).not.toContain('Waiting for Google');
+    expect(render(idle, '', { viaBrowser: true, status: 'off' })).toContain('opens your default browser');
+  });
+
+  it('keeps the plain wording in a normal browser', () => {
+    expect(render(idle, '', { status: 'connecting' })).toContain('Waiting for Google');
+    expect(render(idle, '', { status: 'off' })).not.toContain('opens your default browser');
+  });
+
+  it('shows a failed sign-in in plain words', () => {
+    const html = render(idle, '', { viaBrowser: true, status: 'error', error: 'The sign-in took too long. Try again.' });
+    expect(html).toContain('The sign-in took too long. Try again.');
   });
 });

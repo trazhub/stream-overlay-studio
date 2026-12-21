@@ -3,6 +3,8 @@ import { ActionBar } from './components/ActionBar';
 import { PreviewStage } from './components/PreviewStage';
 import { Sidebar } from './components/Sidebar';
 import { Toast } from './components/Toast';
+import { UpdateNotice, UpdateSettings } from './components/UpdatePanel';
+import { useAppUpdate } from './state/useAppUpdate';
 import { useObsLive } from './state/useObsLive';
 import { useSubscriberAlerts } from './state/useSubscriberAlerts';
 import { useRelayCount } from './state/useRelayCount';
@@ -12,6 +14,7 @@ import { useTwitchCount } from './state/useTwitchCount';
 export function App() {
   const studio = useStudioState();
   const live = useObsLive(studio.goals);
+  const appUpdate = useAppUpdate();
   const alerts = useSubscriberAlerts(studio.alertLiveIds, live.emit);
   const youtube = useRelayCount('youtube');
   const kick = useRelayCount('kick');
@@ -50,6 +53,14 @@ export function App() {
         }}
         notify={notify}
       />
+      {appUpdate && (
+        <UpdateNotice
+          state={appUpdate.state}
+          onInstall={appUpdate.install}
+          onNotes={appUpdate.openNotes}
+          onDismiss={appUpdate.dismiss}
+        />
+      )}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <Sidebar
           live={live}
@@ -76,6 +87,15 @@ export function App() {
           onViewportChange={studio.setViewport}
         />
       </div>
+      {appUpdate && (
+        <UpdateSettings
+          version={appUpdate.version}
+          state={appUpdate.state}
+          auto={appUpdate.auto}
+          onAuto={appUpdate.setAuto}
+          onCheck={appUpdate.check}
+        />
+      )}
       <Toast message={toast?.message ?? null} />
     </div>
   );

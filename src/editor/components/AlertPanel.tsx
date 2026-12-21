@@ -84,9 +84,17 @@ export function AlertPanel({ alerts, obs, feedsList = false }: { alerts: Subscri
       </p>
 
       {alerts.configured ? (
-        <button type="button" className="btn w-full" onClick={active ? alerts.disconnect : alerts.connect}>
-          {active ? 'Disconnect YouTube' : 'Connect YouTube (read-only)'}
-        </button>
+        <>
+          <button type="button" className="btn w-full" onClick={active ? alerts.disconnect : alerts.connect}>
+            {active ? 'Disconnect YouTube' : 'Connect YouTube (read-only)'}
+          </button>
+          {alerts.viaBrowser && !active && (
+            <p className="text-xs text-neutral-500">
+              Connecting opens your default browser to sign in with Google, because Google often refuses sign-in inside an
+              app window. The access is handed straight back to this app on this computer.
+            </p>
+          )}
+        </>
       ) : (
         <p className="text-xs text-amber-400">
           Automatic alerts are not set up in this copy of the Studio: it has no Google client ID. Test alerts still
@@ -94,7 +102,10 @@ export function AlertPanel({ alerts, obs, feedsList = false }: { alerts: Subscri
         </p>
       )}
       <p role="status" className={`text-xs ${alerts.status === 'error' || alerts.status === 'retrying' ? 'text-amber-400' : 'text-neutral-500'}`}>
-        {alerts.status === 'connecting' && 'Waiting for Google…'}
+        {alerts.status === 'connecting' &&
+          (alerts.viaBrowser
+            ? 'Finish signing in in your browser, then come back here. Click Disconnect YouTube to cancel.'
+            : 'Waiting for Google…')}
         {alerts.status === 'watching' &&
           `Watching for new public subscribers. Last checked ${alerts.checkedAt ? new Date(alerts.checkedAt).toLocaleTimeString() : 'just now'}; existing subscribers do not alert.`}
         {alerts.status === 'retrying' && `${alerts.error} Trying again automatically.`}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sign in with Google for the VoxelOverlays desktop app." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#171717" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <title>Sign in for the desktop app — VoxelOverlays</title>
+    <link rel="stylesheet" href="/src/home/home.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+        <span class="wordmark flex items-center gap-2.5">
+          <img class="logo" src="./logo.svg" width="24" height="24" alt="" aria-hidden="true" />
+          <span>VoxelOverlays</span>
+        </span>
+        <a class="link text-sm" href="./privacy.html#youtube-alerts">What this accesses</a>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-xl px-5 pt-12 pb-6">
+      <h1 class="text-3xl font-bold tracking-tight">Sign in for the desktop app</h1>
+
+      <section id="ready" class="prose mt-6 space-y-4" hidden>
+        <p>
+          The VoxelOverlays desktop app asked you to sign in with Google so it can show alerts for your new YouTube subscribers.
+        </p>
+        <ul>
+          <li>It asks for <strong>read-only</strong> access to your YouTube account. It cannot change or delete anything.</li>
+          <li>The access goes to the desktop app on <strong>this computer</strong> only. It is not sent to us or to any other server.</li>
+          <li>The app keeps it in memory only. It ends when you close the app or after about an hour.</li>
+        </ul>
+        <p><button id="sign-in" type="button" class="button button-lg">Sign in with Google</button></p>
+        <p id="status" role="status" class="text-sm text-neutral-400"></p>
+        <p class="text-sm text-neutral-500">
+          If the next page does not load, the desktop app has probably closed. Open it, click <strong>Connect YouTube</strong> again and use the new tab.
+        </p>
+      </section>
+
+      <section id="invalid" class="prose mt-6 space-y-3" hidden>
+        <p>This page is opened by the VoxelOverlays desktop app, and the link it was opened with is not valid.</p>
+        <p>Open the desktop app and click <strong>Connect YouTube</strong> in the Alert tab.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/signin/main.ts"></script>
+  </body>
+</html>

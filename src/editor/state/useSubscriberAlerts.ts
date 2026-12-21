@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { YOUTUBE_ALERTS_CLIENT_ID } from '../../config/youtubeAlerts';
-import { loadGoogleSignIn, requestToken, revokeToken } from '../../utils/googleSignIn';
+import { getDesktopBridge } from '../../utils/desktop';
+import { loadGoogleSignIn, obtainAccessToken, revokeToken } from '../../utils/googleSignIn';
 import { ALERT_EVENT, alertEventData, type AlertPayload } from '../../utils/subscriberAlert';
 import { fetchChannelIdentity, type ChannelIdentity } from '../../utils/youtubeChannel';
 import {
@@ -27,6 +28,8 @@ export type AlertStatus = 'off' | 'connecting' | 'watching' | 'retrying' | 'erro
 
 export interface SubscriberAlerts {
   configured: boolean;
+  /** In the desktop app, Google sign-in happens in the computer's default browser. */
+  viaBrowser: boolean;
   status: AlertStatus;
   error: string;
   checkedAt: number | null;
@@ -80,6 +83,9 @@ export function useSubscriberAlerts(
   // The poller outlives re-renders, so it reads the latest values from here.
   const latest = useRef({ liveIds, emit });
   latest.current = { liveIds, emit };
+  // Only the desktop app has this. It signs in through the default browser, because Google often refuses
+  // sign-in inside an embedded window.
+  const bridge = useMemo(() => getDesktopBridge(), []);
   const expiry = useRef(0);
   const attempt = useRef(0);
 
@@ -161,8 +167,7 @@ export function useSubscriberAlerts(
     setMissed(0);
     setSent(0);
     setCheckedAt(null);
-    loadGoogleSignIn()
-      .then((oauth2) => requestToken(oauth2, YOUTUBE_ALERTS_CLIENT_ID))
+    obtainAccessToken({ bridge, clientId: YOUTUBE_ALERTS_CLIENT_ID })
       .then(({ token: next, expiresInMs }) => {
         if (attempt.current !== mine) return;
         expiry.current = Date.now() + (expiresInMs || 3_600_000);
@@ -173,17 +178,19 @@ export function useSubscriberAlerts(
         setStatus('error');
         setError(e instanceof Error ? e.message : 'Could not connect YouTube.');
       });
-  }, []);
+  }, [bridge]);
 
   const disconnect = useCallback(() => {
     attempt.current += 1;
+    // A sign-in still waiting in the browser is stopped, so a late answer cannot connect anything.
+    if (bridge) void bridge.cancelGoogleSignIn().catch(() => {});
     const old = token;
     setToken(null);
     setStatus('off');
     setError('');
     setCheckedAt(null);
     if (old) void loadGoogleSignIn().then((oauth2) => revokeToken(oauth2, old)).catch(() => {});
-  }, [token]);
+  }, [token, bridge]);
 
   const sendTest = useCallback(() => {
     // Marked as a test, so overlays tag it and it is never mistaken for a real subscriber.
@@ -192,6 +199,7 @@ export function useSubscriberAlerts(
 
   return {
     configured: Boolean(YOUTUBE_ALERTS_CLIENT_ID),
+    viaBrowser: bridge !== null,
     status,
     error,
     checkedAt,
