@@ -34,7 +34,7 @@
             "name": "VoxelOverlays",
             "url": "https://studio.voxelport.in/",
             "applicationCategory": "MultimediaApplication",
-            "operatingSystem": "Web, OBS Studio, Streamlabs Desktop, Meld Studio, PRISM Live",
+            "operatingSystem": "Web, Windows desktop app, OBS Studio, Streamlabs Desktop, Meld Studio, PRISM Live",
             "isAccessibleForFree": true,
             "offers": {
               "@type": "Offer",
@@ -102,9 +102,11 @@
           <span>VoxelOverlays</span>
         </a>
         <nav class="flex items-center gap-4 text-sm">
+          <a class="link max-sm:hidden" href="#desktop">Desktop app</a>
           <a class="link" href="./status.html">Status</a>
           <a class="link max-sm:hidden" href="https://github.com/trazhub/stream-overlay-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a class="button" href="./studio.html">Open Studio</a>
+          <a class="link max-sm:hidden" href="./studio.html">Web Studio</a>
+          <a class="button" href="#desktop">Download</a>
         </nav>
       </div>
     </header>
@@ -114,10 +116,11 @@
         <div>
           <h1 class="text-4xl font-bold tracking-tight text-balance text-neutral-50 sm:text-5xl">Stream overlays for OBS and Streamlabs</h1>
           <p class="mt-4 max-w-md text-lg text-pretty text-neutral-400">
-            Design a widget in your browser, copy its link and add it as a Browser source. Works for Twitch, YouTube and Kick. Free, with no account or watermark.
+            Get the Windows app to design a widget and add it to OBS with one click, or use the web Studio and paste its link as a Browser source. Works for Twitch, YouTube and Kick. Free, with no account or watermark.
           </p>
           <div class="mt-7 flex flex-wrap gap-3">
-            <a class="button button-lg" href="./studio.html">Create an overlay</a>
+            <a class="button button-lg" href="#desktop">Get the Windows app</a>
+            <a class="button button-lg button-ghost" href="./studio.html">Use the web Studio</a>
             <a class="button button-lg button-ghost" href="#widgets">See the widgets</a>
           </div>
         </div>
@@ -140,7 +143,33 @@
         </figure>
       </section>
 
-      <section class="mt-4" aria-labelledby="widgets">
+      <section class="mt-4" aria-labelledby="desktop">
+        <h2 id="desktop" class="heading">Windows desktop app</h2>
+        <div class="multiview md:grid-cols-3">
+          <div class="cell">
+            <span class="readout" aria-hidden="true">ONE CLICK</span>
+            <h3>Add to OBS for you</h3>
+            <p>One button creates the Browser Sources in your OBS scene with the right size, so there is nothing to copy and paste.</p>
+          </div>
+          <div class="cell">
+            <span class="readout" aria-hidden="true">TYPE ONCE</span>
+            <h3>Remembers your OBS password</h3>
+            <p>It is kept in Windows Credential Manager, and the app reconnects to OBS when it starts. It lives in the system tray, so alerts keep running with the window closed.</p>
+          </div>
+          <div class="cell">
+            <span class="readout" aria-hidden="true">SELF-UPDATING</span>
+            <h3>Signs in with your browser</h3>
+            <p>YouTube sign-in opens your default browser, and the app updates itself from signed GitHub releases.</p>
+          </div>
+        </div>
+        <p class="mt-4 text-neutral-400">
+          <a class="button" href="https://github.com/trazhub/stream-overlay-studio/releases" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+          Free and open source. The current build is a pre-release and is not signed by Windows, so SmartScreen may warn you on first run.
+          <a class="link" href="https://github.com/trazhub/stream-overlay-studio/releases" target="_blank" rel="noopener noreferrer">Check the file against its SHA-256</a> before you run it.
+        </p>
+      </section>
+
+      <section class="mt-16" aria-labelledby="widgets">
         <h2 id="widgets" class="heading">Widgets</h2>
         <div class="multiview md:grid-cols-2">
           <article class="cell">
@@ -170,6 +199,7 @@
         </div>
       </section>
 
+
       <section class="mt-16" aria-labelledby="steps">
         <h2 id="steps" class="heading">How it works</h2>
         <ol class="multiview md:grid-cols-3">
@@ -194,6 +224,10 @@
       <section class="mt-16" aria-labelledby="faq">
         <h2 id="faq" class="heading">Questions</h2>
         <div>
+          <details class="faq">
+            <summary>Is there a desktop app?</summary>
+            <p>Yes, for Windows. It has the same Studio plus an Add to OBS button, remembers your OBS password in Windows Credential Manager, signs in to YouTube through your default browser, sits in the system tray and updates itself. Get it from the <a class="link" href="https://github.com/trazhub/stream-overlay-studio/releases" target="_blank" rel="noopener noreferrer">releases page</a>. The current build is an unsigned pre-release.</p>
+          </details>
           <details class="faq" open>
             <summary>Is VoxelOverlays really free with no watermark or account?</summary>
             <p>Yes. VoxelOverlays is 100% free and open source with no login, no subscription, and no watermark on your stream.</p>
