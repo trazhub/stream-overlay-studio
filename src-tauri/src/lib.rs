@@ -6,6 +6,9 @@
 //! Nothing else is exposed to the page. There is no file, shell or network access, and no code path for
 //! reading any secret other than the ones listed in [`ALLOWED_KEYS`].
 
+pub mod signin;
+pub mod update;
+
 use keyring::Entry;
 use tauri::{Url, WebviewUrl, WebviewWindowBuilder};
 
@@ -91,10 +94,93 @@ fn secret_delete(key: String) -> Result<(), String> {
     delete_from(&entry_for(&key)?)
 }
 
+/// Opens the Google sign-in page in the default browser. Development builds can write the link to a file instead,
+/// which is how the tests drive a sign-in without a browser.
+fn show_sign_in_page(link: &str) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    if let Ok(path) = std::env::var("VOXELOVERLAYS_SIGNIN_URL_FILE") {
+        return std::fs::write(path, link).map_err(|_| "Could not write the sign-in link.".to_string());
+    }
+    signin::open_in_browser(link)
+}
+
+/// Signs in with Google in the default browser and returns the access token. The token goes to the page
+/// that asked, and nowhere else.
+#[tauri::command]
+async fn google_sign_in() -> Result<signin::SignInResult, String> {
+    tauri::async_runtime::spawn_blocking(|| signin::run(signin::SIGN_IN_PAGE, &show_sign_in_page, signin::WAIT))
+        .await
+        .map_err(|_| "The sign-in stopped unexpectedly.".to_string())?
+}
+
+/// Stops a sign-in that is waiting for the browser.
+#[tauri::command]
+fn google_sign_in_cancel() {
+    signin::cancel();
+}
+
+#[tauri::command]
+fn app_version() -> &'static str {
+    update::CURRENT_VERSION
+}
+
+/// The newest release above this one, if any. Only the version and the release page are shared with the page.
+#[tauri::command]
+async fn check_for_update() -> Result<Option<update::UpdateInfo>, String> {
+    tauri::async_runtime::spawn_blocking(|| update::check(update::CURRENT_VERSION, &update::Source::production()))
+        .await
+        .map_err(|_| "The update check stopped unexpectedly.".to_string())?
+}
+
+/// Opens one of this project's GitHub pages (such as a release's notes) in the default browser.
+#[tauri::command]
+fn open_project_page(link: String) -> Result<(), String> {
+    if !update::is_project_link(&link) {
+        return Err("That link cannot be opened from here.".to_string());
+    }
+    signin::open_in_browser(&link)
+}
+
+/// Downloads the newest release, checks its signature, swaps it in and starts it. The app asks GitHub again
+/// itself, so the page cannot point it at a different file.
+#[tauri::command]
+async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
+    if cfg!(debug_assertions) {
+        return Err("Updates are turned off in development builds.".to_string());
+    }
+    let exe = tauri::async_runtime::spawn_blocking(|| -> Result<std::path::PathBuf, String> {
+        let source = update::Source::production();
+        let info = update::check(update::CURRENT_VERSION, &source)?.ok_or_else(|| "The app is already up to date.".to_string())?;
+        let program = update::download_verified(&info, &source)?;
+        let exe = std::env::current_exe().map_err(|_| "The app could not find itself.".to_string())?;
+        update::swap_in(&exe, &program)?;
+        Ok(exe)
+    })
+    .await
+    .map_err(|_| "The update stopped unexpectedly.".to_string())??;
+    std::process::Command::new(exe).spawn().map_err(|_| "The update is installed. Start the app again to use it.".to_string())?;
+    app.exit(0);
+    Ok(())
+}
+
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![secret_get, secret_set, secret_delete])
+        .invoke_handler(tauri::generate_handler![
+            secret_get,
+            secret_set,
+            secret_delete,
+            google_sign_in,
+            google_sign_in_cancel,
+            app_version,
+            check_for_update,
+            install_update,
+            open_project_page
+        ])
         .setup(|app| {
+            // Tidy up the previous version left behind by the last update.
+            if let Ok(exe) = std::env::current_exe() {
+                update::clean_up(&exe);
+            }
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("studio.html".into()))
                 .title("VoxelOverlays Studio")
                 .inner_size(1440.0, 900.0)

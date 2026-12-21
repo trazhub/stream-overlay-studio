@@ -1,6 +1,6 @@
 [package]
 name = "voxeloverlays"
-version = "0.1.0"
+version = "0.2.0"
 description = "VoxelOverlays desktop app: the Studio in its own window, with the OBS password kept in Windows Credential Manager"
 license = "MIT"
 edition = "2021"
@@ -17,6 +17,20 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 # Windows Credential Manager. Without a backend feature the crate would silently keep secrets in memory only.
 keyring = { version = "3", default-features = false, features = ["windows-native"] }
+# Browser sign-in: random one-time code, URL/form parsing, and opening the default browser.
+getrandom = "0.3"
+url = "2"
+open = "5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Updates: HTTPS download, version comparison, and signature checking.
+ureq = "3"
+semver = "1"
+ed25519-dalek = "2"
+base64 = "0.22"
+
+[dev-dependencies]
+tempfile = "3"
 
 [features]
 # Serve the bundled Studio instead of a dev server. On by default so a plain `cargo build --release` works.

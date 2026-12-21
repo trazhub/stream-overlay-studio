@@ -1,7 +1,17 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the Studio window may ask the app to do: keep, read and forget the OBS password.",
+  "description": "What the Studio window may ask the app to do: keep, read and forget the OBS password, sign in with Google in the browser, and check for and install updates.",
   "windows": ["main"],
-  "permissions": ["allow-secret-get", "allow-secret-set", "allow-secret-delete"]
+  "permissions": [
+    "allow-secret-get",
+    "allow-secret-set",
+    "allow-secret-delete",
+    "allow-google-sign-in",
+    "allow-google-sign-in-cancel",
+    "allow-app-version",
+    "allow-check-for-update",
+    "allow-install-update",
+    "allow-open-project-page"
+  ]
 }
