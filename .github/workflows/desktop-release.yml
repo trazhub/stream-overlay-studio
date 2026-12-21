@@ -59,12 +59,35 @@ jobs:
         shell: bash
         run: cargo build --release --locked --manifest-path src-tauri/Cargo.toml
 
+      # The app's updater installs a new version only if it carries a signature that matches the public key built
+      # into the app. The private key is a repository secret named UPDATE_SIGNING_KEY. Without it the release is
+      # still published, but the updater will refuse it and people have to download it by hand.
+      - name: Sign the app for the updater
+        shell: bash
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$UPDATE_SIGNING_KEY" ]; then
+            echo "::warning::UPDATE_SIGNING_KEY is not set, so this release is not signed and the app's updater will not install it."
+            exit 0
+          fi
+          derived="$(cargo run --quiet --release --locked --manifest-path src-tauri/Cargo.toml --bin voxelsign -- public-key)"
+          embedded="$(tr -d '\r\n' < src-tauri/update-public-key.txt)"
+          if [ "$derived" != "$embedded" ]; then
+            echo "::error::UPDATE_SIGNING_KEY does not match src-tauri/update-public-key.txt. A release signed with it would be refused by every copy of the app."
+            exit 1
+          fi
+          cargo run --quiet --release --locked --manifest-path src-tauri/Cargo.toml --bin voxelsign -- sign src-tauri/target/release/voxeloverlays.exe
+          ls -l src-tauri/target/release/voxeloverlays.exe.sig
+
       - name: Name the file and write its checksum
         shell: bash
         run: |
           mkdir out
           name="VoxelOverlays-${{ steps.version.outputs.version }}-windows-x64.exe"
           cp src-tauri/target/release/voxeloverlays.exe "out/$name"
+          # The signature goes with the file, under the matching name.
+          if [ -f src-tauri/target/release/voxeloverlays.exe.sig ]; then cp src-tauri/target/release/voxeloverlays.exe.sig "out/$name.sig"; fi
           (cd out && sha256sum "$name" > "$name.sha256")
           ls -l out
           cat "out/$name.sha256"
@@ -94,16 +117,22 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           version="${TAG#desktop-v}"
-          sum="$(cut -d' ' -f1 out/*.sha256)"
+          sum="$(cut -d' ' -f1 out/*.exe.sha256)"
+          if ls out/*.sig >/dev/null 2>&1; then
+            signed="This file is signed. The app's updater can install it, and checks the signature first."
+          else
+            signed="This file is **not signed for the updater**, so copies of the app will not install it by themselves. Download it by hand."
+          fi
           cat > notes.md <<NOTES
-          First build of the VoxelOverlays desktop app for Windows. It is the Studio in its own window, with **Add to OBS**, your OBS password kept in Windows Credential Manager, and reconnecting to OBS when it starts.
+          The VoxelOverlays desktop app for Windows: the Studio in its own window, with **Add to OBS**, your OBS password kept in Windows Credential Manager, reconnecting to OBS when it starts, Google sign-in in your default browser, and updating itself.
 
           **This is a pre-release.** Please read before you run it:
 
-          - It is **not code-signed**, so Windows SmartScreen may warn you. Check the checksum below before you run it.
-          - Windows 10 and 11, 64-bit only. There is no installer and no automatic update: download a newer file to update.
+          - It is **not code-signed with a Windows certificate**, so Windows SmartScreen may warn you. Check the checksum below before you run it.
+          - ${signed}
+          - Windows 10 and 11, 64-bit only. There is no installer: the app is one file.
           - It was tested with a stand-in for OBS and a placeholder password. It has not been tested against a real OBS by the author, so please report what you see.
-          - **Google sign-in for YouTube alerts is not supported inside the app yet.** Use the web Studio at https://studio.voxelport.in for alerts.
+          - Google sign-in opens your default browser on a page of the public site and hands the result back to the app on your computer. It was tested with stand-ins and has not been tried by the author with a real Google account. While the Google app is in testing, only approved test users can sign in.
 
           SHA-256 of VoxelOverlays-${version}-windows-x64.exe:
 
@@ -117,5 +146,6 @@ jobs:
             --repo "$REPO" \
             --verify-tag \
             --prerelease \
-            --title "VoxelOverlays desktop ${version} (first build)" \
-            --notes-file notes.md
+            --title "VoxelOverlays desktop ${version}" \
+            --notes-file notes.md \
+            --generate-notes
