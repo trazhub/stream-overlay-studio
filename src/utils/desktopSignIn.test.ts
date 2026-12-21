@@ -48,3 +48,20 @@ describe('handoffFields', () => {
     expect(handoffFields(CODE, { token: 't', expiresInMs: -50, scope: 's' }).expires_in).toBe('1');
   });
 });
+
+describe('desktop-signin.html referrer policy', () => {
+  // The desktop app only accepts the hand-off if the browser sends `Origin: https://studio.voxelport.in`.
+  // Per the Fetch spec a cross-origin form POST sends `Origin: null` under `no-referrer`, and also under the
+  // strict-* policies when the page is https and the target is http (the loopback listener is http).
+  it('lets the browser send a real Origin on the form POST to the loopback listener', async () => {
+    const { readFileSync } = await import('node:fs');
+    const html = readFileSync(new URL('../../desktop-signin.html', import.meta.url), 'utf8');
+    const policy = /<meta\s+name="referrer"\s+content="([^"]+)"/i.exec(html)?.[1]?.trim().toLowerCase();
+    // No tag means the browser default (strict-origin-when-cross-origin), which also sends `null` here.
+    expect(policy).toBeDefined();
+    // Checked in real Chrome (https page -> http loopback): only `origin` sends the real Origin. `no-referrer`,
+    // `same-origin` and every strict-* policy (including the default) send `Origin: null`, which the listener refuses.
+    // `origin` also sends a Referer of just the site's origin, never the page address that carries the one-time code.
+    expect(policy).toBe('origin');
+  });
+});
